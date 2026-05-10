@@ -8,581 +8,339 @@
     <title>🤖 像素风机甲对战</title>
     <style>
         * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+            margin: 0; padding: 0; box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
             -webkit-touch-callout: none;
             -webkit-user-select: none;
             user-select: none;
         }
-
         html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
+            width: 100%; height: 100%; overflow: hidden;
             font-family: 'Courier New', monospace;
             background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            color: #fff;
-            touch-action: manipulation;
+            color: #fff; touch-action: manipulation;
         }
-
-        body {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
+        body { display: flex; flex-direction: column; position: relative; }
 
         .game-wrapper {
-            position: relative;
-            width: 100%;
-            max-width: 100vw;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            position: relative; width: 100%; height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
         }
-
         .header {
-            width: 100%;
-            padding: 8px 15px;
+            width: 100%; padding: 6px 12px;
             background: rgba(15, 15, 35, 0.95);
             border-bottom: 3px solid #e94560;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 10;
-            flex-wrap: wrap;
-            gap: 6px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 10; flex-shrink: 0; gap: 6px;
         }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
+        .header-left { display: flex; align-items: center; gap: 8px; }
         .header h1 {
-            font-size: clamp(0.9rem, 3.5vw, 1.4rem);
-            text-shadow: 2px 2px 0px #e94560;
-            letter-spacing: 1px;
-            white-space: nowrap;
+            font-size: clamp(0.85rem, 3vw, 1.3rem);
+            text-shadow: 2px 2px 0px #e94560; letter-spacing: 1px; white-space: nowrap;
         }
-
         .mode-toggle {
-            display: flex;
-            background: rgba(0, 0, 0, 0.4);
-            border: 2px solid #e94560;
-            border-radius: 20px;
-            overflow: hidden;
+            display: flex; background: rgba(0,0,0,0.4);
+            border: 2px solid #e94560; border-radius: 20px; overflow: hidden;
         }
-
         .mode-btn {
-            background: transparent;
-            color: #888;
-            border: none;
-            padding: 5px 12px;
-            font-size: 0.78rem;
-            font-family: inherit;
-            cursor: pointer;
-            transition: all 0.25s;
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-            gap: 3px;
+            background: transparent; color: #888; border: none;
+            padding: 4px 10px; font-size: 0.75rem; font-family: inherit;
+            cursor: pointer; transition: all 0.25s; white-space: nowrap;
         }
-
-        .mode-btn.active {
-            background: #e94560;
-            color: #fff;
-            font-weight: bold;
-        }
-
-        .mode-btn:hover:not(.active) {
-            color: #ccc;
-            background: rgba(233, 69, 96, 0.15);
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
+        .mode-btn.active { background: #e94560; color: #fff; font-weight: bold; }
+        .mode-btn:hover:not(.active) { color: #ccc; background: rgba(233,69,96,0.15); }
+        .header-right { display: flex; align-items: center; gap: 6px; }
         .fullscreen-btn {
-            background: #e94560;
-            color: #fff;
-            border: none;
-            padding: 6px 12px;
-            font-size: 0.82rem;
-            font-family: inherit;
-            cursor: pointer;
-            border-radius: 4px;
-            transition: all 0.2s;
-            white-space: nowrap;
+            background: #e94560; color: #fff; border: none;
+            padding: 5px 10px; font-size: 0.78rem; font-family: inherit;
+            cursor: pointer; border-radius: 4px; transition: all 0.2s; white-space: nowrap;
         }
-
-        .fullscreen-btn:active {
-            transform: scale(0.95);
-            background: #ff6b6b;
-        }
-
+        .fullscreen-btn:active { transform: scale(0.95); background: #ff6b6b; }
         .detect-badge {
-            font-size: 0.7rem;
-            padding: 3px 8px;
-            border-radius: 10px;
-            font-weight: bold;
-            animation: pulse-badge 2s ease-in-out infinite;
+            font-size: 0.65rem; padding: 2px 6px; border-radius: 10px; font-weight: bold;
         }
-
-        .detect-badge.mobile-detected {
-            background: rgba(0, 255, 136, 0.2);
-            color: #00ff88;
-            border: 1px solid #00ff88;
-        }
-
-        .detect-badge.pc-detected {
-            background: rgba(100, 149, 237, 0.2);
-            color: #6495ed;
-            border: 1px solid #6495ed;
-        }
-
-        @keyframes pulse-badge {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.6; }
-        }
+        .detect-badge.mobile-detected { background: rgba(0,255,136,0.2); color: #00ff88; border: 1px solid #00ff88; }
+        .detect-badge.pc-detected { background: rgba(100,149,237,0.2); color: #6495ed; border: 1px solid #6495ed; }
 
         .game-container {
-            position: relative;
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            overflow: hidden;
+            position: relative; flex: 1; min-height: 0;
+            display: flex; align-items: center; justify-content: center;
+            width: 100%; overflow: hidden;
         }
-
         canvas {
-            display: block;
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
-            max-width: 100%;
-            max-height: 100%;
-            border: 3px solid #e94560;
-            border-radius: 6px;
-            box-shadow: 0 0 25px rgba(233, 69, 96, 0.4);
+            display: block; image-rendering: pixelated; image-rendering: crisp-edges;
+            border: 3px solid #e94560; border-radius: 6px;
+            box-shadow: 0 0 25px rgba(233,69,96,0.4);
         }
-
         .stats-bar {
-            width: 100%;
-            padding: 8px 15px;
-            background: rgba(15, 15, 35, 0.95);
-            border-top: 3px solid #e94560;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            z-index: 10;
+            width: 100%; padding: 6px 12px;
+            background: rgba(15,15,35,0.95); border-top: 3px solid #e94560;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+            z-index: 10; flex-shrink: 0;
         }
-
         .stat-item {
-            background: rgba(233, 69, 96, 0.15);
-            padding: 6px 10px;
-            border: 2px solid #e94560;
-            border-radius: 5px;
-            text-align: center;
-            font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+            background: rgba(233,69,96,0.15); padding: 4px 6px;
+            border: 2px solid #e94560; border-radius: 5px;
+            text-align: center; font-size: clamp(0.65rem, 2.2vw, 0.85rem);
         }
-
-        .stat-label {
-            color: #e94560;
-            font-weight: bold;
-            font-size: 0.75em;
+        .stat-label { color: #e94560; font-weight: bold; font-size: 0.72em; }
+        .stat-value { color: #fff; font-weight: bold; }
+        .pc-hint-bar {
+            width: 100%; padding: 5px 12px;
+            background: rgba(100,149,237,0.12); border-top: 2px solid rgba(100,149,237,0.3);
+            text-align: center; font-size: 0.75rem; color: #6495ed;
+            z-index: 10; flex-shrink: 0; display: none;
         }
-
-        .stat-value {
-            color: #fff;
-            font-weight: bold;
+        .pc-hint-bar.visible { display: block; }
+        .pc-hint-bar kbd {
+            background: #333; border: 2px solid #6495ed; border-radius: 4px;
+            padding: 1px 6px; font-family: inherit; color: #6495ed; font-size: 0.9em;
         }
-
-        .controls-layer {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: auto;
-            min-height: 180px;
-            pointer-events: none;
-            z-index: 20;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            padding: 10px 15px 20px;
-            padding-bottom: env(safe-area-inset-bottom, 20px);
-            transition: opacity 0.3s, visibility 0.3s;
-        }
-
-        .controls-layer.hidden-controls {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none !important;
-        }
-
-        .dpad-container {
-            pointer-events: auto;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            gap: 5px;
-            width: clamp(140px, 35vw, 180px);
-            height: clamp(140px, 35vw, 180px);
-        }
-
-        .dpad-btn {
-            background: rgba(233, 69, 96, 0.3);
-            border: 2px solid #e94560;
-            border-radius: 10px;
-            color: #fff;
-            font-size: clamp(1.2rem, 4vw, 1.8rem);
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.1s;
-            touch-action: manipulation;
-        }
-
-        .dpad-btn:active, .dpad-btn.active {
-            background: #e94560;
-            transform: scale(0.92);
-            box-shadow: 0 0 15px rgba(233, 69, 96, 0.7);
-        }
-
-        .dpad-up { grid-column: 2; grid-row: 1; }
-        .dpad-left { grid-column: 1; grid-row: 2; }
-        .dpad-right { grid-column: 3; grid-row: 2; }
-        .dpad-down { grid-column: 2; grid-row: 3; }
-
-        .action-buttons {
-            pointer-events: auto;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            grid-template-rows: repeat(2, 1fr);
-            gap: 10px;
-            width: clamp(160px, 40vw, 200px);
-            height: clamp(160px, 40vw, 200px);
-        }
-
-        .action-btn {
-            background: linear-gradient(145deg, rgba(0, 255, 136, 0.25), rgba(0, 170, 85, 0.25));
-            border: 3px solid #00ff88;
-            border-radius: 50%;
-            color: #fff;
-            font-size: clamp(0.7rem, 2.5vw, 0.85rem);
-            font-weight: bold;
-            font-family: inherit;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.1s;
-            touch-action: manipulation;
-            padding: 5px;
-            min-width: 65px;
-            min-height: 65px;
-        }
-
-        .action-btn .icon {
-            font-size: clamp(1.3rem, 4vw, 1.6rem);
-            margin-bottom: 2px;
-        }
-
-        .action-btn:active, .action-btn.active {
-            background: linear-gradient(145deg, #00ff88, #00aa55);
-            color: #000;
-            transform: scale(0.92);
-            box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
-        }
-
-        .action-btn.attack { border-color: #ffff00; background: linear-gradient(145deg, rgba(255, 255, 0, 0.25), rgba(200, 200, 0, 0.25)); }
-        .action-btn.attack:active, .action-btn.attack.active { background: linear-gradient(145deg, #ffff00, #cccc00); }
-
-        .action-btn.defend { border-color: #00ffff; background: linear-gradient(145deg, rgba(0, 255, 255, 0.25), rgba(0, 200, 200, 0.25)); }
-        .action-btn.defend:active, .action-btn.defend.active { background: linear-gradient(145deg, #00ffff, #00cccc); }
-
-        .action-btn.jump { border-color: #ff88ff; background: linear-gradient(145deg, rgba(255, 136, 255, 0.25), rgba(200, 100, 200, 0.25)); }
-        .action-btn.jump:active, .action-btn.jump.active { background: linear-gradient(145deg, #ff88ff, #cc66cc); }
-
-        .action-btn.special { border-color: #ff8800; background: linear-gradient(145deg, rgba(255, 136, 0, 0.25), rgba(200, 100, 0, 0.25)); }
-        .action-btn.special:active, .action-btn.special.active { background: linear-gradient(145deg, #ff8800, #cc6600); }
 
         .overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.88);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            border-radius: 6px;
-            z-index: 30;
-            padding: 20px;
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.88);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-radius: 6px; z-index: 30; padding: 15px;
         }
-
         .overlay h2 {
-            font-size: clamp(1.5rem, 6vw, 2.2rem);
-            margin-bottom: 15px;
-            color: #e94560;
-            text-align: center;
+            font-size: clamp(1.3rem, 5vw, 2rem); margin-bottom: 12px;
+            color: #e94560; text-align: center;
         }
-
         .overlay p {
-            margin-bottom: 12px;
-            font-size: clamp(0.9rem, 3vw, 1.1rem);
-            text-align: center;
-            line-height: 1.5;
+            margin-bottom: 8px; font-size: clamp(0.85rem, 2.8vw, 1rem);
+            text-align: center; line-height: 1.5;
         }
-
         .btn {
-            background: #e94560;
-            color: #fff;
-            border: none;
-            padding: 14px 36px;
-            font-size: clamp(1rem, 3.5vw, 1.2rem);
-            font-family: inherit;
-            cursor: pointer;
-            border-radius: 8px;
-            margin: 6px;
-            transition: all 0.3s;
-            font-weight: bold;
+            background: #e94560; color: #fff; border: none;
+            padding: 12px 30px; font-size: clamp(0.9rem, 3vw, 1.1rem);
+            font-family: inherit; cursor: pointer; border-radius: 8px;
+            margin: 5px; transition: all 0.3s; font-weight: bold;
         }
-
-        .btn:active {
-            transform: scale(0.95);
-            background: #ff6b6b;
+        .btn:active { transform: scale(0.95); background: #ff6b6b; }
+        .btn.secondary {
+            background: rgba(100,149,237,0.3); border: 2px solid #6495ed;
         }
-
-        .hidden {
-            display: none !important;
-        }
-
+        .btn.secondary:active { background: #6495ed; color: #000; }
+        .hidden { display: none !important; }
         .instructions {
-            margin-top: 12px;
-            font-size: clamp(0.75rem, 2.5vw, 0.85rem);
-            color: #999;
-            text-align: center;
-            line-height: 1.8;
-            padding: 0 10px;
+            margin-top: 8px; font-size: clamp(0.7rem, 2.2vw, 0.8rem);
+            color: #999; text-align: center; line-height: 1.7; padding: 0 8px;
         }
-
         .instructions kbd {
-            background: #333;
-            border: 2px solid #e94560;
-            border-radius: 4px;
-            padding: 2px 8px;
-            font-family: inherit;
-            color: #e94560;
-            font-size: 0.9em;
+            background: #333; border: 2px solid #e94560; border-radius: 4px;
+            padding: 1px 6px; font-family: inherit; color: #e94560; font-size: 0.9em;
+        }
+        .mode-select { display: flex; gap: 12px; margin: 10px 0; flex-wrap: wrap; justify-content: center; }
+        .mode-card {
+            background: rgba(233,69,96,0.1); border: 3px solid #e94560;
+            border-radius: 12px; padding: 15px 20px; cursor: pointer;
+            transition: all 0.3s; text-align: center; min-width: 140px;
+        }
+        .mode-card:hover, .mode-card:active {
+            background: rgba(233,69,96,0.3); transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(233,69,96,0.5);
+        }
+        .mode-card .icon { font-size: 2rem; margin-bottom: 6px; }
+        .mode-card .title { font-weight: bold; font-size: 1rem; color: #e94560; }
+        .mode-card .desc { font-size: 0.75rem; color: #999; margin-top: 4px; }
+
+        .energy-bar-float {
+            position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+            width: 180px; max-width: 55%; height: 10px;
+            background: #333; border: 2px solid #00ffff; border-radius: 5px;
+            overflow: hidden; z-index: 15;
+        }
+        .energy-fill { height: 100%; background: linear-gradient(90deg, #00cccc, #00ffff); transition: width 0.2s; border-radius: 3px; }
+        .hp-bar-float {
+            position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+            width: 180px; max-width: 55%; height: 12px;
+            background: #333; border: 2px solid #00ff88; border-radius: 6px;
+            overflow: hidden; z-index: 15;
+        }
+        .hp-fill { height: 100%; background: linear-gradient(90deg, #00aa55, #00ff88); transition: width 0.2s; border-radius: 4px; }
+        .p2-hp-bar-float {
+            position: absolute; top: 36px; left: 50%; transform: translateX(-50%);
+            width: 180px; max-width: 55%; height: 12px;
+            background: #333; border: 2px solid #4488ff; border-radius: 6px;
+            overflow: hidden; z-index: 15; display: none;
+        }
+        .p2-hp-fill { height: 100%; background: linear-gradient(90deg, #2266cc, #4488ff); transition: width 0.2s; border-radius: 4px; }
+
+        /* ===== 横屏提醒 ===== */
+        .rotate-overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(10,10,30,0.97); z-index: 200;
+            flex-direction: column; align-items: center; justify-content: center;
+            padding: 30px; text-align: center;
+        }
+        .rotate-overlay.show { display: flex; }
+        .rotate-overlay .phone-icon {
+            font-size: 4rem; margin-bottom: 15px;
+            animation: rotate-anim 2s ease-in-out infinite;
+            display: inline-block;
+        }
+        @keyframes rotate-anim {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(90deg); }
+        }
+        .rotate-overlay h2 { color: #e94560; margin-bottom: 10px; font-size: 1.5rem; }
+        .rotate-overlay p { color: #aaa; font-size: 0.95rem; line-height: 1.6; }
+        .rotate-overlay .skip-btn {
+            margin-top: 20px; background: rgba(233,69,96,0.3); border: 2px solid #e94560;
+            color: #fff; padding: 8px 20px; border-radius: 6px; font-family: inherit;
+            font-size: 0.85rem; cursor: pointer;
         }
 
-        @media (orientation: landscape) {
-            .game-wrapper {
-                flex-direction: row;
-                height: 100vh;
-                max-height: 100vh;
-            }
-
-            .header {
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                border-radius: 0 0 6px 6px;
-            }
-
-            .stats-bar {
-                position: absolute;
-                bottom: 190px;
-                left: 0;
-                right: 0;
-                border-radius: 6px 6px 0 0;
-                max-width: 800px;
-                margin: 0 auto;
-            }
-
-            .controls-layer {
-                position: absolute;
-            }
-
-            canvas {
-                margin-top: 52px;
-                margin-bottom: 200px;
-            }
+        /* ===== 手机端控制 - 王者荣耀风格 ===== */
+        .mobile-controls {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            height: auto; min-height: 160px;
+            pointer-events: none; z-index: 20;
+            display: flex; justify-content: space-between; align-items: flex-end;
+            padding: 8px 12px 15px;
+            padding-bottom: env(safe-area-inset-bottom, 15px);
+            transition: opacity 0.3s, visibility 0.3s;
         }
+        .mobile-controls.hidden-controls { opacity: 0; visibility: hidden; pointer-events: none !important; }
+
+        .move-controls {
+            pointer-events: auto; display: flex; gap: 8px; align-items: center;
+        }
+        .move-btn {
+            width: clamp(60px, 18vw, 80px); height: clamp(60px, 18vw, 80px);
+            background: rgba(233,69,96,0.25); border: 3px solid #e94560;
+            border-radius: 50%; color: #fff; font-size: clamp(1.5rem, 5vw, 2rem);
+            font-weight: bold; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; touch-action: manipulation; transition: all 0.1s;
+        }
+        .move-btn:active, .move-btn.active {
+            background: #e94560; transform: scale(0.92);
+            box-shadow: 0 0 15px rgba(233,69,96,0.7);
+        }
+
+        .skill-controls {
+            pointer-events: auto; position: relative;
+            width: clamp(150px, 42vw, 200px); height: clamp(150px, 42vw, 200px);
+        }
+        .skill-btn {
+            position: absolute; border-radius: 50%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; touch-action: manipulation; transition: all 0.1s;
+            font-family: inherit; color: #fff; font-weight: bold;
+        }
+        .skill-btn .s-icon { font-size: clamp(1.1rem, 3.5vw, 1.5rem); }
+        .skill-btn .s-label { font-size: clamp(0.55rem, 1.8vw, 0.7rem); margin-top: 1px; }
+
+        .skill-attack {
+            width: clamp(62px, 17vw, 78px); height: clamp(62px, 17vw, 78px);
+            background: linear-gradient(145deg, rgba(255,255,0,0.3), rgba(200,200,0,0.3));
+            border: 3px solid #ffff00;
+            bottom: 0; right: 0;
+        }
+        .skill-attack:active, .skill-attack.active {
+            background: linear-gradient(145deg, #ffff00, #cccc00); color: #000;
+            box-shadow: 0 0 20px rgba(255,255,0,0.7);
+        }
+        .skill-defend {
+            width: clamp(52px, 14vw, 65px); height: clamp(52px, 14vw, 65px);
+            background: linear-gradient(145deg, rgba(0,255,255,0.25), rgba(0,200,200,0.25));
+            border: 3px solid #00ffff;
+            bottom: 5px; right: clamp(70px, 20vw, 90px);
+        }
+        .skill-defend:active, .skill-defend.active {
+            background: linear-gradient(145deg, #00ffff, #00cccc); color: #000;
+            box-shadow: 0 0 15px rgba(0,255,255,0.7);
+        }
+        .skill-jump {
+            width: clamp(52px, 14vw, 65px); height: clamp(52px, 14vw, 65px);
+            background: linear-gradient(145deg, rgba(255,136,255,0.25), rgba(200,100,200,0.25));
+            border: 3px solid #ff88ff;
+            bottom: clamp(60px, 17vw, 78px); right: clamp(30px, 8vw, 45px);
+        }
+        .skill-jump:active, .skill-jump.active {
+            background: linear-gradient(145deg, #ff88ff, #cc66cc); color: #000;
+            box-shadow: 0 0 15px rgba(255,136,255,0.7);
+        }
+        .skill-special {
+            width: clamp(48px, 13vw, 60px); height: clamp(48px, 13vw, 60px);
+            background: linear-gradient(145deg, rgba(255,136,0,0.25), rgba(200,100,0,0.25));
+            border: 3px solid #ff8800;
+            bottom: clamp(105px, 30vw, 130px); right: clamp(5px, 1vw, 15px);
+        }
+        .skill-special:active, .skill-special.active {
+            background: linear-gradient(145deg, #ff8800, #cc6600); color: #000;
+            box-shadow: 0 0 20px rgba(255,136,0,0.7);
+        }
+        .skill-special .energy-ring {
+            position: absolute; top: -4px; left: -4px; right: -4px; bottom: -4px;
+            border: 3px solid rgba(0,255,255,0.5); border-radius: 50%;
+            transition: all 0.3s;
+        }
+        .skill-special .energy-ring.low { border-color: rgba(255,0,0,0.5); }
 
         @media (orientation: portrait) {
-            body {
-                justify-content: flex-start;
+            .game-container { min-height: 35vh; }
+            .mobile-controls {
+                position: relative; min-height: 180px;
+                background: rgba(15,15,35,0.5); border-top: 2px solid rgba(233,69,96,0.3);
             }
-
-            .game-container {
-                min-height: 55vh;
-            }
-
-            .controls-layer {
-                position: relative;
-                min-height: 220px;
-                background: rgba(15, 15, 35, 0.5);
-                border-top: 2px solid rgba(233, 69, 96, 0.3);
-            }
-
-            .controls-layer.hidden-controls {
-                min-height: 0;
-                padding: 5px;
-            }
-
-            .dpad-container {
-                width: clamp(120px, 30vw, 150px);
-                height: clamp(120px, 30vw, 150px);
-            }
-
-            .action-buttons {
-                width: clamp(140px, 35vw, 170px);
-                height: clamp(140px, 35vw, 170px);
-            }
+            .mobile-controls.hidden-controls { min-height: 0; padding: 5px; }
         }
-
         @media (max-width: 380px) {
-            .stat-item {
-                padding: 4px 6px;
-                font-size: 0.65rem;
-            }
-
-            .action-btn {
-                min-width: 55px;
-                min-height: 55px;
-            }
-
-            .dpad-container {
-                width: 120px;
-                height: 120px;
-            }
-
-            .mode-btn {
-                padding: 4px 8px;
-                font-size: 0.7rem;
-            }
-
-            .detect-badge {
-                display: none;
-            }
-        }
-
-        .energy-bar-mobile {
-            position: absolute;
-            top: 62px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 200px;
-            max-width: 60%;
-            height: 12px;
-            background: #333;
-            border: 2px solid #00ffff;
-            border-radius: 6px;
-            overflow: hidden;
-            z-index: 15;
-        }
-
-        .energy-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #00cccc, #00ffff);
-            transition: width 0.2s;
-            border-radius: 4px;
-        }
-
-        .hp-bar-mobile {
-            position: absolute;
-            top: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 200px;
-            max-width: 60%;
-            height: 14px;
-            background: #333;
-            border: 2px solid #00ff88;
-            border-radius: 7px;
-            overflow: hidden;
-            z-index: 15;
-        }
-
-        .hp-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #00aa55, #00ff88);
-            transition: width 0.2s;
-            border-radius: 5px;
-        }
-
-        .pc-hint-bar {
-            width: 100%;
-            padding: 6px 15px;
-            background: rgba(100, 149, 237, 0.12);
-            border-top: 2px solid rgba(100, 149, 237, 0.3);
-            text-align: center;
-            font-size: 0.8rem;
-            color: #6495ed;
-            z-index: 10;
-            display: none;
-        }
-
-        .pc-hint-bar.visible {
-            display: block;
+            .stat-item { padding: 3px 4px; font-size: 0.6rem; }
+            .move-btn { width: 55px; height: 55px; font-size: 1.3rem; }
+            .mode-btn { padding: 3px 6px; font-size: 0.65rem; }
+            .detect-badge { display: none; }
         }
     </style>
 </head>
 <body>
-    <div class="game-wrapper">
+    <div class="rotate-overlay" id="rotateOverlay">
+        <div class="phone-icon">📱</div>
+        <h2>请横屏游玩</h2>
+        <p>横屏获得最佳游戏体验<br>方向键+技能键操作更流畅</p>
+        <button class="skip-btn" onclick="dismissRotate()">竖屏继续</button>
+    </div>
+
+    <div class="game-wrapper" id="gameWrapper">
         <div class="header">
             <div class="header-left">
                 <h1>🤖 机甲对战</h1>
                 <span id="detectBadge" class="detect-badge"></span>
             </div>
             <div class="mode-toggle">
-                <button class="mode-btn active" id="btnMobileMode" onclick="switchMode('mobile')">
-                    📱 手机
-                </button>
-                <button class="mode-btn" id="btnPcMode" onclick="switchMode('pc')">
-                    🖥️ 电脑
-                </button>
+                <button class="mode-btn active" id="btnMobileMode" onclick="switchUIMode('mobile')">📱 手机</button>
+                <button class="mode-btn" id="btnPcMode" onclick="switchUIMode('pc')">🖥️ 电脑</button>
             </div>
             <div class="header-right">
                 <button class="fullscreen-btn" onclick="toggleFullscreen()">⛶ 全屏</button>
             </div>
         </div>
 
-        <div class="game-container">
+        <div class="game-container" id="gameContainer">
             <canvas id="gameCanvas"></canvas>
-
-            <div class="energy-bar-mobile">
-                <div class="energy-fill" id="energyBarMobile" style="width: 100%"></div>
-            </div>
-
-            <div class="hp-bar-mobile">
-                <div class="hp-fill" id="hpBarMobile" style="width: 100%"></div>
-            </div>
+            <div class="energy-bar-float"><div class="energy-fill" id="energyBarFloat" style="width:100%"></div></div>
+            <div class="hp-bar-float"><div class="hp-fill" id="hpBarFloat" style="width:100%"></div></div>
+            <div class="p2-hp-bar-float" id="p2HpBarWrap"><div class="p2-hp-fill" id="p2HpBarFloat" style="width:100%"></div></div>
 
             <div id="startOverlay" class="overlay">
                 <h2>⚔️ 机甲对战 ⚔️</h2>
-                <p>单人闯关模式 - 击败所有敌人!</p>
-                <button class="btn" onclick="startGame()">开始游戏</button>
-                <div class="instructions" id="instructionsText">
-                    <p>🎮 左侧方向键移动 | 右侧按钮操作</p>
-                    <p>⚡ 攻击 · 🛡️ 防御 · 🦘 跳跃 · 💥 必杀</p>
+                <p>选择游戏模式</p>
+                <div class="mode-select" id="modeSelect">
+                    <div class="mode-card" id="cardSingle" onclick="selectGameMode('single')">
+                        <div class="icon">🎮</div>
+                        <div class="title">单人模式</div>
+                        <div class="desc">独自闯关击败敌人</div>
+                    </div>
+                    <div class="mode-card" id="cardDual" onclick="selectGameMode('dual')">
+                        <div class="icon">👥</div>
+                        <div class="title">双人模式</div>
+                        <div class="desc">与好友并肩作战</div>
+                    </div>
                 </div>
+                <button class="btn" id="btnStart" onclick="startGame()" style="display:none">开始游戏</button>
+                <div class="instructions" id="instructionsText"></div>
             </div>
 
             <div id="gameOverOverlay" class="overlay hidden">
@@ -592,14 +350,18 @@
             </div>
         </div>
 
-        <div class="stats-bar">
+        <div class="stats-bar" id="statsBar">
             <div class="stat-item">
-                <div class="stat-label">❤️ 血量</div>
-                <div class="stat-value"><span id="playerHP">100</span>/100</div>
+                <div class="stat-label">❤️ P1</div>
+                <div class="stat-value"><span id="p1HP">100</span>/100</div>
+            </div>
+            <div class="stat-item" id="p2StatItem" style="display:none">
+                <div class="stat-label">💙 P2</div>
+                <div class="stat-value"><span id="p2HP">100</span>/100</div>
             </div>
             <div class="stat-item">
                 <div class="stat-label">👾 敌人</div>
-                <div class="stat-value"><span id="enemyHP">100</span>/100</div>
+                <div class="stat-value"><span id="enemyHP">100</span></div>
             </div>
             <div class="stat-item">
                 <div class="stat-label">🌊 波次</div>
@@ -612,39 +374,29 @@
         </div>
 
         <div class="pc-hint-bar" id="pcHintBar">
-            ⌨️ 键盘操作: <kbd>A</kbd><kbd>D</kbd> 移动 | <kbd>W</kbd> 跳跃 | <kbd>J</kbd> 攻击 | <kbd>K</kbd> 防御 | <kbd>Space</kbd> 必杀
+            ⌨️ P1: <kbd>A</kbd><kbd>D</kbd> 移动 <kbd>W</kbd> 跳跃 <kbd>J</kbd> 攻击 <kbd>K</kbd> 防御 <kbd>Space</kbd> 必杀
+            <span id="p2KeyHint" style="display:none"> | P2: <kbd>←</kbd><kbd>→</kbd> 移动 <kbd>↑</kbd> 跳跃 <kbd>1</kbd> 攻击 <kbd>2</kbd> 防御 <kbd>3</kbd> 必杀</span>
         </div>
     </div>
 
-    <div class="controls-layer" id="controlsLayer">
-        <div class="dpad-container">
-            <div></div>
-            <div class="dpad-btn dpad-up" data-key="w">▲</div>
-            <div></div>
-            <div class="dpad-btn dpad-left" data-key="a">◀</div>
-            <div></div>
-            <div class="dpad-btn dpad-right" data-key="d">▶</div>
-            <div></div>
-            <div class="dpad-btn dpad-down" data-key="s">▼</div>
-            <div></div>
+    <div class="mobile-controls" id="mobileControls">
+        <div class="move-controls">
+            <div class="move-btn" data-key="a">◀</div>
+            <div class="move-btn" data-key="d">▶</div>
         </div>
-
-        <div class="action-buttons">
-            <div class="action-btn attack" data-key="j">
-                <span class="icon">⚡</span>
-                <span>攻击</span>
+        <div class="skill-controls">
+            <div class="skill-btn skill-attack" data-key="j">
+                <span class="s-icon">⚡</span><span class="s-label">攻击</span>
             </div>
-            <div class="action-btn defend" data-key="k">
-                <span class="icon">🛡️</span>
-                <span>防御</span>
+            <div class="skill-btn skill-defend" data-key="k">
+                <span class="s-icon">🛡️</span><span class="s-label">防御</span>
             </div>
-            <div class="action-btn jump" data-key="w">
-                <span class="icon">🦘</span>
-                <span>跳跃</span>
+            <div class="skill-btn skill-jump" data-key="w">
+                <span class="s-icon">🦘</span><span class="s-label">跳跃</span>
             </div>
-            <div class="action-btn special" data-key="space">
-                <span class="icon">💥</span>
-                <span>必杀</span>
+            <div class="skill-btn skill-special" data-key="space">
+                <div class="energy-ring" id="energyRing"></div>
+                <span class="s-icon">💥</span><span class="s-label">必杀</span>
             </div>
         </div>
     </div>
@@ -652,722 +404,603 @@
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+        const gameContainer = document.getElementById('gameContainer');
 
         const BASE_WIDTH = 800;
         const BASE_HEIGHT = 600;
-        let scale = 1;
-
-        let currentMode = 'mobile';
+        let canvasScale = 1;
+        let uiMode = 'mobile';
+        let gameMode = 'single';
+        let selectedMode = null;
 
         function isTouchDevice() {
-            return navigator.maxTouchPoints > 0
-                || 'ontouchstart' in window
-                || (navigator.msMaxTouchPoints > 0)
-                || window.matchMedia('(pointer: coarse)').matches;
+            return (navigator.maxTouchPoints > 0 || 'ontouchstart' in window
+                || navigator.msMaxTouchPoints > 0
+                || window.matchMedia('(pointer: coarse)').matches);
         }
 
-        function detectAndSetMode() {
-            const savedMode = localStorage.getItem('mechGame_mode');
-            if (savedMode === 'pc' || savedMode === 'mobile') {
-                switchMode(savedMode, false);
-                return;
-            }
-
-            if (isTouchDevice()) {
-                switchMode('mobile', false);
-            } else {
-                switchMode('pc', false);
-            }
+        function detectAndSetUIMode() {
+            const saved = localStorage.getItem('mechGame_uiMode');
+            if (saved === 'pc' || saved === 'mobile') { switchUIMode(saved, false); return; }
+            switchUIMode(isTouchDevice() ? 'mobile' : 'pc', false);
         }
 
-        function switchMode(mode, save = true) {
-            currentMode = mode;
-
-            const controlsLayer = document.getElementById('controlsLayer');
-            const btnMobile = document.getElementById('btnMobileMode');
-            const btnPc = document.getElementById('btnPcMode');
-            const pcHintBar = document.getElementById('pcHintBar');
-            const instructionsEl = document.getElementById('instructionsText');
+        function switchUIMode(mode, save) {
+            if (save === undefined) save = true;
+            uiMode = mode;
+            const mc = document.getElementById('mobileControls');
+            const bm = document.getElementById('btnMobileMode');
+            const bp = document.getElementById('btnPcMode');
+            const ph = document.getElementById('pcHintBar');
+            const ins = document.getElementById('instructionsText');
+            const cardDual = document.getElementById('cardDual');
 
             if (mode === 'mobile') {
-                controlsLayer.classList.remove('hidden-controls');
-                btnMobile.classList.add('active');
-                btnPc.classList.remove('active');
-                pcHintBar.classList.remove('visible');
-                instructionsEl.innerHTML = `
-                    <p>🎮 左侧方向键移动 | 右侧按钮操作</p>
-                    <p>⚡ 攻击 · 🛡️ 防御 · 🦘 跳跃 · 💥 必杀</p>
-                `;
+                mc.classList.remove('hidden-controls');
+                bm.classList.add('active'); bp.classList.remove('active');
+                ph.classList.remove('visible');
+                cardDual.style.display = 'none';
+                if (selectedMode === 'dual') { selectedMode = null; document.getElementById('btnStart').style.display = 'none'; }
+                ins.innerHTML = '<p>🎮 左右方向键移动 | 右侧技能按钮</p><p>⚡攻击 · 🛡️防御 · 🦘跳跃 · 💥必杀</p>';
             } else {
-                controlsLayer.classList.add('hidden-controls');
-                btnMobile.classList.remove('active');
-                btnPc.classList.add('active');
-                pcHintBar.classList.add('visible');
-                instructionsEl.innerHTML = `
-                    <p>⌨️ 键盘操作模式</p>
-                    <p><kbd>A</kbd><kbd>D</kbd> 移动 | <kbd>W</kbd> 跳跃 | <kbd>J</kbd> 攻击</p>
-                    <p><kbd>K</kbd> 防御 | <kbd>Space</kbd> 必杀技</p>
-                `;
+                mc.classList.add('hidden-controls');
+                bm.classList.remove('active'); bp.classList.add('active');
+                ph.classList.add('visible');
+                cardDual.style.display = '';
+                ins.innerHTML = '<p>⌨️ P1: <kbd>A</kbd><kbd>D</kbd>移动 <kbd>W</kbd>跳跃 <kbd>J</kbd>攻击 <kbd>K</kbd>防御 <kbd>Space</kbd>必杀</p>'
+                    + '<p>👥 双人P2: <kbd>←</kbd><kbd>→</kbd>移动 <kbd>↑</kbd>跳跃 <kbd>1</kbd>攻击 <kbd>2</kbd>防御 <kbd>3</kbd>必杀</p>';
             }
-
-            if (save) {
-                localStorage.setItem('mechGame_mode', mode);
-            }
-
+            if (save) localStorage.setItem('mechGame_uiMode', mode);
             updateDetectBadge();
+            setTimeout(resizeCanvas, 50);
         }
 
         function updateDetectBadge() {
-            const badge = document.getElementById('detectBadge');
-            if (isTouchDevice()) {
-                badge.textContent = '📱 触屏';
-                badge.className = 'detect-badge mobile-detected';
-            } else {
-                badge.textContent = '🖥️ 键鼠';
-                badge.className = 'detect-badge pc-detected';
-            }
+            const b = document.getElementById('detectBadge');
+            if (isTouchDevice()) { b.textContent = '📱 触屏'; b.className = 'detect-badge mobile-detected'; }
+            else { b.textContent = '🖥️ 键鼠'; b.className = 'detect-badge pc-detected'; }
+        }
+
+        function selectGameMode(mode) {
+            selectedMode = mode;
+            gameMode = mode;
+            document.getElementById('cardSingle').style.borderColor = mode === 'single' ? '#00ff88' : '#e94560';
+            document.getElementById('cardDual').style.borderColor = mode === 'dual' ? '#00ff88' : '#e94560';
+            document.getElementById('btnStart').style.display = '';
+            document.getElementById('p2KeyHint').style.display = mode === 'dual' ? '' : 'none';
         }
 
         function resizeCanvas() {
-            const container = canvas.parentElement;
-            const maxWidth = container.clientWidth - 20;
-            const maxHeight = container.clientHeight - 20;
-
-            const scaleX = maxWidth / BASE_WIDTH;
-            const scaleY = maxHeight / BASE_HEIGHT;
-            scale = Math.min(scaleX, scaleY, 1);
-
-            canvas.width = BASE_WIDTH;
-            canvas.height = BASE_HEIGHT;
-            canvas.style.width = (BASE_WIDTH * scale) + 'px';
-            canvas.style.height = (BASE_HEIGHT * scale) + 'px';
+            const cw = gameContainer.clientWidth;
+            const ch = gameContainer.clientHeight;
+            if (cw <= 0 || ch <= 0) { setTimeout(resizeCanvas, 100); return; }
+            const mw = cw - 16, mh = ch - 16;
+            if (mw <= 0 || mh <= 0) {
+                canvas.style.width = BASE_WIDTH + 'px'; canvas.style.height = BASE_HEIGHT + 'px';
+                canvas.width = BASE_WIDTH; canvas.height = BASE_HEIGHT; canvasScale = 1; return;
+            }
+            canvasScale = Math.min(mw / BASE_WIDTH, mh / BASE_HEIGHT, 1);
+            if (canvasScale <= 0) canvasScale = 1;
+            canvas.width = BASE_WIDTH; canvas.height = BASE_HEIGHT;
+            canvas.style.width = Math.floor(BASE_WIDTH * canvasScale) + 'px';
+            canvas.style.height = Math.floor(BASE_HEIGHT * canvasScale) + 'px';
+            if (currentState === 'STATE_START') drawBackground();
         }
 
         window.addEventListener('resize', resizeCanvas);
-        window.addEventListener('orientationchange', () => {
-            setTimeout(resizeCanvas, 200);
-        });
+        window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 300));
 
-        const gameState = {
-            STATUS_START: 'start',
-            STATUS_PLAYING: 'playing',
-            STATUS_GAMEOVER: 'gameover'
-        };
-
-        let currentState = gameState.STATUS_START;
-        let score = 0;
-        let wave = 1;
+        const GS = { STATE_START: 0, STATE_PLAYING: 1, STATE_OVER: 2 };
+        let currentState = GS.STATE_START;
+        let score = 0, wave = 1;
         const maxWaves = 5;
-
-        const colors = {
-            player: '#00ff88',
-            playerDark: '#00aa55',
-            playerLight: '#88ffcc',
-            enemy: '#ff4444',
-            enemyDark: '#aa2222',
-            enemyLight: '#ff8888',
-            ground: '#4a4a6a',
-            groundDark: '#2a2a4a',
-            sky: '#1a1a3a',
-            projectile: '#ffff00',
-            explosion: '#ff8800'
-        };
-
-        const player = {
-            x: 100,
-            y: 400,
-            width: 50,
-            height: 80,
-            speed: 6,
-            velocityX: 0,
-            velocityY: 0,
-            hp: 100,
-            maxHp: 100,
-            energy: 100,
-            maxEnergy: 100,
-            isJumping: false,
-            isDefending: false,
-            isAttacking: false,
-            attackCooldown: 0,
-            specialCooldown: 0,
-            facingRight: true
-        };
-
-        let enemies = [];
-        let projectiles = [];
-        let enemyProjectiles = [];
-        let particles = [];
-
-        const keys = {
-            a: false,
-            d: false,
-            w: false,
-            j: false,
-            k: false,
-            space: false
-        };
-
         const groundY = 480;
 
-        function getWaveConfig(waveNum) {
-            const configs = [
-                { count: 1, hp: 100, damage: 10, speed: 2 },
-                { count: 2, hp: 120, damage: 12, speed: 2.2 },
-                { count: 2, hp: 150, damage: 15, speed: 2.5 },
-                { count: 3, hp: 180, damage: 18, speed: 2.8 },
-                { count: 3, hp: 200, damage: 20, speed: 3 }
+        const COL = {
+            p1: '#00ff88', p1d: '#00aa55', p1l: '#88ffcc',
+            p2: '#4488ff', p2d: '#2266cc', p2l: '#88bbff',
+            enemy: '#ff4444', enemyD: '#aa2222', enemyL: '#ff8888',
+            ground: '#4a4a6a', groundDk: '#2a2a4a',
+            proj: '#ffff00', expl: '#ff8800'
+        };
+
+        function makePlayer(x, col, colD, colL) {
+            return {
+                x, y: groundY - 80, width: 50, height: 80, speed: 6,
+                vx: 0, vy: 0, hp: 100, maxHp: 100, energy: 100, maxEnergy: 100,
+                isJumping: false, isDefending: false, isAttacking: false,
+                atkCD: 0, spcCD: 0, facingRight: true,
+                col, colD, colL
+            };
+        }
+
+        let p1 = makePlayer(100, COL.p1, COL.p1d, COL.p1l);
+        let p2 = makePlayer(200, COL.p2, COL.p2d, COL.p2l);
+        let enemies = [], projectiles = [], enemyProjectiles = [], particles = [];
+
+        const keys1 = { a: false, d: false, w: false, j: false, k: false, space: false };
+        const keys2 = { left: false, right: false, up: false, k1: false, k2: false, k3: false };
+
+        const CODE_MAP_P1 = {
+            'KeyA': 'a', 'KeyD': 'd', 'KeyW': 'w', 'KeyJ': 'j', 'KeyK': 'k', 'Space': 'space'
+        };
+        const CODE_MAP_P2 = {
+            'ArrowLeft': 'left', 'ArrowRight': 'right', 'ArrowUp': 'up',
+            'Digit1': 'k1', 'Digit2': 'k2', 'Digit3': 'k3',
+            'Numpad1': 'k1', 'Numpad2': 'k2', 'Numpad3': 'k3'
+        };
+
+        document.addEventListener('keydown', (e) => {
+            const code = e.code;
+            if (code in CODE_MAP_P1) { keys1[CODE_MAP_P1[code]] = true; e.preventDefault(); }
+            if (code in CODE_MAP_P2 && gameMode === 'dual') { keys2[CODE_MAP_P2[code]] = true; e.preventDefault(); }
+        });
+        document.addEventListener('keyup', (e) => {
+            const code = e.code;
+            if (code in CODE_MAP_P1) { keys1[CODE_MAP_P1[code]] = false; }
+            if (code in CODE_MAP_P2) { keys2[CODE_MAP_P2[code]] = false; }
+        });
+
+        gameContainer.addEventListener('click', () => { gameContainer.focus(); });
+        gameContainer.setAttribute('tabindex', '0');
+
+        function getWaveConfig(w) {
+            const c = [
+                { count: 1, hp: 100, dmg: 10, spd: 2 },
+                { count: 2, hp: 120, dmg: 12, spd: 2.2 },
+                { count: 2, hp: 150, dmg: 15, spd: 2.5 },
+                { count: 3, hp: 180, dmg: 18, spd: 2.8 },
+                { count: 3, hp: 200, dmg: 20, spd: 3 }
             ];
-            return configs[waveNum - 1] || configs[4];
+            return c[w - 1] || c[4];
         }
 
         function spawnEnemy() {
             enemies = [];
-            const config = getWaveConfig(wave);
-
-            for (let i = 0; i < config.count; i++) {
+            const c = getWaveConfig(wave);
+            for (let i = 0; i < c.count; i++) {
                 enemies.push({
-                    x: 500 + i * 150,
-                    y: groundY - 80,
-                    width: 50,
-                    height: 80,
-                    speed: config.speed,
-                    hp: config.hp,
-                    maxHp: config.hp,
-                    damage: config.damage,
-                    isAttacking: false,
-                    attackCooldown: 0,
-                    moveDirection: 1
+                    x: 500 + i * 150, y: groundY - 80, width: 50, height: 80,
+                    speed: c.spd, hp: c.hp, maxHp: c.hp, damage: c.dmg,
+                    isAttacking: false, atkCD: 0, moveDir: 1
                 });
             }
         }
 
-        function drawMech(entity, isPlayer) {
-            const x = entity.x;
-            const y = entity.y;
-            const w = entity.width;
-            const h = entity.height;
+        function drawMech(e, isEnemy) {
+            const x = e.x, y = e.y;
+            const bc = isEnemy ? COL.enemy : e.col;
+            const dc = isEnemy ? COL.enemyD : e.colD;
+            const lc = isEnemy ? COL.enemyL : e.colL;
 
-            const baseColor = isPlayer ? colors.player : colors.enemy;
-            const darkColor = isPlayer ? colors.playerDark : colors.enemyDark;
-            const lightColor = isPlayer ? colors.playerLight : colors.enemyLight;
-
-            ctx.fillStyle = darkColor;
+            ctx.fillStyle = dc;
             ctx.fillRect(x + 12, y + 60, 12, 20);
             ctx.fillRect(x + 26, y + 60, 12, 20);
-
-            ctx.fillStyle = baseColor;
+            ctx.fillStyle = bc;
             ctx.fillRect(x + 8, y + 20, 34, 40);
-
-            ctx.fillStyle = lightColor;
+            ctx.fillStyle = lc;
             ctx.fillRect(x + 2, y + 22, 10, 15);
             ctx.fillRect(x + 38, y + 22, 10, 15);
 
-            if (entity.isAttacking) {
-                ctx.fillStyle = baseColor;
-                if (entity.facingRight !== false) {
+            if (e.isAttacking) {
+                ctx.fillStyle = bc;
+                if (e.facingRight !== false) {
                     ctx.fillRect(x + 40, y + 28, 25, 10);
-                    ctx.fillStyle = colors.projectile;
+                    ctx.fillStyle = COL.proj;
                     ctx.fillRect(x + 60, y + 24, 15, 18);
                 } else {
                     ctx.fillRect(x - 15, y + 28, 25, 10);
-                    ctx.fillStyle = colors.projectile;
+                    ctx.fillStyle = COL.proj;
                     ctx.fillRect(x - 25, y + 24, 15, 18);
                 }
-            } else if (entity.isDefending) {
-                ctx.fillStyle = lightColor;
+            } else if (e.isDefending) {
+                ctx.fillStyle = lc;
                 ctx.fillRect(x + 5, y + 35, 40, 20);
             } else {
-                ctx.fillStyle = baseColor;
+                ctx.fillStyle = bc;
                 ctx.fillRect(x, y + 25, 8, 25);
                 ctx.fillRect(x + 42, y + 25, 8, 25);
             }
 
-            ctx.fillStyle = darkColor;
+            ctx.fillStyle = dc;
             ctx.fillRect(x + 12, y + 5, 26, 18);
-
             ctx.fillStyle = '#ffff00';
-            if (entity.facingRight !== false) {
-                ctx.fillRect(x + 28, y + 10, 6, 6);
-            } else {
-                ctx.fillRect(x + 16, y + 10, 6, 6);
-            }
-
-            ctx.fillStyle = lightColor;
+            ctx.fillRect(e.facingRight !== false ? x + 28 : x + 16, y + 10, 6, 6);
+            ctx.fillStyle = lc;
             ctx.fillRect(x + 20, y - 5, 3, 10);
             ctx.fillRect(x + 27, y - 5, 3, 10);
 
-            const energyRatio = entity.energy / entity.maxEnergy;
-            ctx.fillStyle = '#333';
-            ctx.fillRect(x + 5, y - 15, 40, 6);
-            ctx.fillStyle = '#00ffff';
-            ctx.fillRect(x + 5, y - 15, 40 * energyRatio, 6);
+            const er = e.energy / e.maxEnergy;
+            ctx.fillStyle = '#333'; ctx.fillRect(x + 5, y - 15, 40, 6);
+            ctx.fillStyle = '#00ffff'; ctx.fillRect(x + 5, y - 15, 40 * er, 6);
 
-            const hpRatio = entity.hp / entity.maxHp;
-            ctx.fillStyle = '#333';
-            ctx.fillRect(x + 5, y - 25, 40, 8);
-            ctx.fillStyle = isPlayer ? '#00ff00' : '#ff0000';
-            ctx.fillRect(x + 5, y - 25, 40 * hpRatio, 8);
+            const hr = e.hp / e.maxHp;
+            ctx.fillStyle = '#333'; ctx.fillRect(x + 5, y - 25, 40, 8);
+            ctx.fillStyle = isEnemy ? '#ff0000' : (e.col === COL.p2 ? '#4488ff' : '#00ff00');
+            ctx.fillRect(x + 5, y - 25, 40 * hr, 8);
         }
 
         function drawBackground() {
-            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            gradient.addColorStop(0, '#0a0a1a');
-            gradient.addColorStop(0.7, '#1a1a3a');
-            gradient.addColorStop(1, '#2a2a5a');
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = '#ffffff';
+            const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            g.addColorStop(0, '#0a0a1a'); g.addColorStop(0.7, '#1a1a3a'); g.addColorStop(1, '#2a2a5a');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#fff';
             for (let i = 0; i < 80; i++) {
-                const x = (i * 73) % canvas.width;
-                const y = (i * 37) % (groundY - 100);
-                const size = (i % 3) + 1;
+                const sx = (i * 73) % canvas.width, sy = (i * 37) % (groundY - 100);
                 ctx.globalAlpha = 0.3 + (i % 5) * 0.15;
-                ctx.fillRect(x, y, size, size);
+                ctx.fillRect(sx, sy, (i % 3) + 1, (i % 3) + 1);
             }
             ctx.globalAlpha = 1;
-
             ctx.fillStyle = '#1a1a3a';
             ctx.fillRect(50, groundY - 200, 80, 200);
             ctx.fillRect(160, groundY - 150, 60, 150);
             ctx.fillRect(600, groundY - 250, 100, 250);
             ctx.fillRect(720, groundY - 180, 70, 180);
-
             ctx.fillStyle = '#3a3a5a';
             for (let i = 0; i < 5; i++) {
                 ctx.fillRect(60 + i * 15, groundY - 180 + i * 20, 8, 12);
                 ctx.fillRect(620 + i * 18, groundY - 220 + i * 25, 10, 15);
             }
-
-            ctx.fillStyle = colors.ground;
+            ctx.fillStyle = COL.ground;
             ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
-
-            ctx.fillStyle = colors.groundDark;
-            for (let i = 0; i < canvas.width; i += 50) {
-                ctx.fillRect(i, groundY, 3, canvas.height - groundY);
-            }
-
-            ctx.fillStyle = '#5a5a7a';
-            ctx.fillRect(0, groundY, canvas.width, 3);
+            ctx.fillStyle = COL.groundDk;
+            for (let i = 0; i < canvas.width; i += 50) ctx.fillRect(i, groundY, 3, canvas.height - groundY);
+            ctx.fillStyle = '#5a5a7a'; ctx.fillRect(0, groundY, canvas.width, 3);
         }
 
         function drawProjectiles() {
             projectiles.forEach(p => {
-                ctx.fillStyle = colors.projectile;
-                ctx.fillRect(p.x - 5, p.y - 5, 10, 10);
-                ctx.fillStyle = 'rgba(255, 255, 0, 0.5)';
-                ctx.fillRect(p.x - 10, p.y - 2, 8, 4);
+                ctx.fillStyle = COL.proj; ctx.fillRect(p.x - 5, p.y - 5, 10, 10);
+                ctx.fillStyle = 'rgba(255,255,0,0.5)'; ctx.fillRect(p.x - 10, p.y - 2, 8, 4);
             });
-
             enemyProjectiles.forEach(p => {
-                ctx.fillStyle = '#ff0000';
-                ctx.fillRect(p.x - 5, p.y - 5, 10, 10);
-                ctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
-                ctx.fillRect(p.x - 10, p.y - 2, 8, 4);
+                ctx.fillStyle = '#ff0000'; ctx.fillRect(p.x - 5, p.y - 5, 10, 10);
+                ctx.fillStyle = 'rgba(255,0,0,0.5)'; ctx.fillRect(p.x - 10, p.y - 2, 8, 4);
             });
         }
 
         function drawParticles() {
-            particles.forEach((p, index) => {
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.2;
-                p.life -= 0.03;
-                p.size *= 0.97;
-
-                if (p.life <= 0) {
-                    particles.splice(index, 1);
-                    return;
-                }
-
-                ctx.fillStyle = p.color;
-                ctx.globalAlpha = p.life;
-                ctx.fillRect(p.x, p.y, p.size, p.size);
-                ctx.globalAlpha = 1;
-            });
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.life -= 0.03; p.size *= 0.97;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color; ctx.globalAlpha = p.life;
+                ctx.fillRect(p.x, p.y, p.size, p.size); ctx.globalAlpha = 1;
+            }
         }
 
-        function createExplosion(x, y, color, count = 15) {
-            for (let i = 0; i < count; i++) {
+        function boom(x, y, color, n) {
+            n = n || 15;
+            for (let i = 0; i < n; i++) {
                 particles.push({
-                    x: x,
-                    y: y,
-                    vx: (Math.random() - 0.5) * 10,
-                    vy: (Math.random() - 0.5) * 10 - 3,
-                    size: Math.random() * 8 + 3,
-                    color: color,
-                    life: 1
+                    x, y, vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.5) * 10 - 3,
+                    size: Math.random() * 8 + 3, color, life: 1
                 });
             }
         }
 
-        function playerAttack() {
-            if (player.attackCooldown > 0) return;
-
-            player.isAttacking = true;
-            player.attackCooldown = 25;
-
+        function doAttack(pl, kObj) {
+            if (pl.atkCD > 0) return;
+            pl.isAttacking = true; pl.atkCD = 8;
             projectiles.push({
-                x: player.facingRight ? player.x + player.width + 15 : player.x - 15,
-                y: player.y + 35,
-                vx: player.facingRight ? 15 : -15,
-                damage: 15
+                x: pl.facingRight ? pl.x + pl.width + 15 : pl.x - 15,
+                y: pl.y + 35, vx: pl.facingRight ? 15 : -15, damage: 15, owner: pl
             });
-
-            createExplosion(
-                player.facingRight ? player.x + player.width + 20 : player.x - 20,
-                player.y + 35,
-                colors.projectile,
-                8
-            );
-
-            setTimeout(() => {
-                player.isAttacking = false;
-            }, 150);
+            boom(pl.facingRight ? pl.x + pl.width + 20 : pl.x - 20, pl.y + 35, COL.proj, 8);
+            setTimeout(() => { pl.isAttacking = false; }, 60);
         }
 
-        function specialAttack() {
-            if (player.energy < 30 || player.specialCooldown > 0) return;
-
-            player.energy -= 30;
-            player.specialCooldown = 50;
-
+        function doSpecial(pl) {
+            if (pl.energy < 30 || pl.spcCD > 0) return;
+            pl.energy -= 30; pl.spcCD = 25;
             for (let i = -1; i <= 1; i++) {
                 projectiles.push({
-                    x: player.x + player.width / 2,
-                    y: player.y + 35,
-                    vx: (player.facingRight ? 12 : -12) + i * 3,
-                    vy: i * 2,
-                    damage: 20
+                    x: pl.x + pl.width / 2, y: pl.y + 35,
+                    vx: (pl.facingRight ? 12 : -12) + i * 3, vy: i * 2,
+                    damage: 20, owner: pl
                 });
             }
-
-            createExplosion(
-                player.x + player.width / 2,
-                player.y + 35,
-                '#00ffff',
-                20
-            );
+            boom(pl.x + pl.width / 2, pl.y + 35, '#00ffff', 20);
         }
 
-        function updatePlayer() {
-            if (keys.a) {
-                player.velocityX = -player.speed;
-                player.facingRight = false;
-            } else if (keys.d) {
-                player.velocityX = player.speed;
-                player.facingRight = true;
-            } else {
-                player.velocityX *= 0.85;
-            }
+        function updatePlayer(pl, kLeft, kRight, kUp, kAtk, kDef, kSpc) {
+            if (kLeft) { pl.vx = -pl.speed; pl.facingRight = false; }
+            else if (kRight) { pl.vx = pl.speed; pl.facingRight = true; }
+            else { pl.vx *= 0.85; }
 
-            if (keys.w && !player.isJumping) {
-                player.velocityY = -16;
-                player.isJumping = true;
-            }
+            if (kUp && !pl.isJumping) { pl.vy = -16; pl.isJumping = true; }
+            pl.vy += 0.9; pl.x += pl.vx; pl.y += pl.vy;
 
-            player.velocityY += 0.9;
+            if (pl.y >= groundY - pl.height) { pl.y = groundY - pl.height; pl.vy = 0; pl.isJumping = false; }
+            pl.x = Math.max(0, Math.min(canvas.width - pl.width, pl.x));
 
-            player.x += player.velocityX;
-            player.y += player.velocityY;
-
-            if (player.y >= groundY - player.height) {
-                player.y = groundY - player.height;
-                player.velocityY = 0;
-                player.isJumping = false;
-            }
-
-            player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
-
-            if (keys.j && player.attackCooldown === 0) {
-                playerAttack();
-            }
-
-            if (keys.space) {
-                specialAttack();
-            }
-
-            if (player.attackCooldown > 0) player.attackCooldown--;
-            if (player.specialCooldown > 0) player.specialCooldown--;
-
-            if (player.energy < player.maxEnergy) {
-                player.energy += 0.15;
-            }
-
-            player.isDefending = keys.k;
+            if (kAtk && pl.atkCD === 0) doAttack(pl);
+            if (kSpc) doSpecial(pl);
+            if (pl.atkCD > 0) pl.atkCD--;
+            if (pl.spcCD > 0) pl.spcCD--;
+            if (pl.energy < pl.maxEnergy) pl.energy += 0.25;
+            pl.isDefending = kDef;
         }
 
         function updateEnemies() {
-            enemies.forEach((enemy, index) => {
-                const distToPlayer = player.x - enemy.x;
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const en = enemies[i];
+                const targets = [];
+                if (p1.hp > 0) targets.push(p1);
+                if (gameMode === 'dual' && p2.hp > 0) targets.push(p2);
+                if (targets.length === 0) return;
 
-                if (Math.abs(distToPlayer) > 70) {
-                    enemy.x += Math.sign(distToPlayer) * enemy.speed;
-                    enemy.moveDirection = Math.sign(distToPlayer);
-                    enemy.facingRight = distToPlayer > 0;
+                let nearest = targets[0], minD = Math.abs(targets[0].x - en.x);
+                for (let t = 1; t < targets.length; t++) {
+                    const d = Math.abs(targets[t].x - en.x);
+                    if (d < minD) { minD = d; nearest = targets[t]; }
                 }
+                const dist = nearest.x - en.x;
 
-                if (Math.abs(distToPlayer) < 80 && enemy.attackCooldown === 0) {
-                    enemy.isAttacking = true;
-                    enemy.attackCooldown = 50;
-
-                    if (Math.abs(distToPlayer) < 60) {
-                        let damage = enemy.damage;
-                        if (player.isDefending) {
-                            damage = Math.floor(damage * 0.3);
-                            createExplosion(player.x + player.width / 2, player.y + 40, '#00ffff', 10);
+                if (Math.abs(dist) > 70) {
+                    en.x += Math.sign(dist) * en.speed;
+                    en.facingRight = dist > 0;
+                }
+                if (Math.abs(dist) < 80 && en.atkCD === 0) {
+                    en.isAttacking = true; en.atkCD = 50;
+                    if (Math.abs(dist) < 60) {
+                        let dmg = en.damage;
+                        if (nearest.isDefending) {
+                            dmg = Math.floor(dmg * 0.3);
+                            boom(nearest.x + nearest.width / 2, nearest.y + 40, '#00ffff', 10);
                         } else {
-                            createExplosion(player.x + player.width / 2, player.y + 40, '#ff0000', 12);
+                            boom(nearest.x + nearest.width / 2, nearest.y + 40, '#ff0000', 12);
                         }
-                        player.hp -= damage;
+                        nearest.hp -= dmg;
                     }
-
-                    setTimeout(() => {
-                        enemy.isAttacking = false;
-                    }, 150);
+                    setTimeout(() => { en.isAttacking = false; }, 150);
                 }
-
-                if (Math.abs(distToPlayer) > 120 && enemy.attackCooldown === 0 && Math.random() < 0.015) {
-                    enemy.attackCooldown = 80;
+                if (Math.abs(dist) > 120 && en.atkCD === 0 && Math.random() < 0.015) {
+                    en.atkCD = 80;
                     enemyProjectiles.push({
-                        x: enemy.x + enemy.width / 2,
-                        y: enemy.y + 35,
-                        vx: Math.sign(distToPlayer) * 7,
-                        damage: enemy.damage * 0.8
+                        x: en.x + en.width / 2, y: en.y + 35,
+                        vx: Math.sign(dist) * 7, damage: en.damage * 0.8
                     });
                 }
-
-                if (enemy.attackCooldown > 0) enemy.attackCooldown--;
-
-                enemy.x = Math.max(0, Math.min(canvas.width - enemy.width, enemy.x));
-
-                if (enemy.hp <= 0) {
-                    createExplosion(enemy.x + enemy.width / 2, enemy.y + enemy.height / 2, colors.enemy, 25);
-                    enemies.splice(index, 1);
-                    score += 100;
+                if (en.atkCD > 0) en.atkCD--;
+                en.x = Math.max(0, Math.min(canvas.width - en.width, en.x));
+                if (en.hp <= 0) {
+                    boom(en.x + en.width / 2, en.y + en.height / 2, COL.enemy, 25);
+                    enemies.splice(i, 1); score += 100;
                 }
-            });
+            }
         }
 
         function updateProjectiles() {
-            projectiles.forEach((p, index) => {
-                p.x += p.vx;
-
-                enemies.forEach(enemy => {
-                    if (p.x > enemy.x && p.x < enemy.x + enemy.width &&
-                        p.y > enemy.y && p.y < enemy.y + enemy.height) {
-                        enemy.hp -= p.damage;
-                        createExplosion(p.x, p.y, colors.projectile, 10);
-                        projectiles.splice(index, 1);
-                        score += 10;
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const p = projectiles[i]; p.x += p.vx;
+                let hit = false;
+                for (const en of enemies) {
+                    if (p.x > en.x && p.x < en.x + en.width && p.y > en.y && p.y < en.y + en.height) {
+                        en.hp -= p.damage; boom(p.x, p.y, COL.proj, 10);
+                        projectiles.splice(i, 1); score += 10; hit = true; break;
                     }
-                });
-
-                if (p.x < 0 || p.x > canvas.width) {
-                    projectiles.splice(index, 1);
                 }
-            });
-
-            enemyProjectiles.forEach((p, index) => {
-                p.x += p.vx;
-
-                if (p.x > player.x && p.x < player.x + player.width &&
-                    p.y > player.y && p.y < player.y + player.height) {
-                    let damage = p.damage;
-                    if (player.isDefending) {
-                        damage = Math.floor(damage * 0.3);
-                        createExplosion(p.x, p.y, '#00ffff', 10);
-                    } else {
-                        createExplosion(p.x, p.y, '#ff0000', 12);
+                if (!hit && (p.x < 0 || p.x > canvas.width)) projectiles.splice(i, 1);
+            }
+            for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
+                const p = enemyProjectiles[i]; p.x += p.vx;
+                const checkHit = (pl) => {
+                    if (pl.hp <= 0) return false;
+                    if (p.x > pl.x && p.x < pl.x + pl.width && p.y > pl.y && p.y < pl.y + pl.height) {
+                        let dmg = p.damage;
+                        if (pl.isDefending) { dmg = Math.floor(dmg * 0.3); boom(p.x, p.y, '#00ffff', 10); }
+                        else { boom(p.x, p.y, '#ff0000', 12); }
+                        pl.hp -= dmg; return true;
                     }
-                    player.hp -= damage;
-                    enemyProjectiles.splice(index, 1);
+                    return false;
+                };
+                if (checkHit(p1) || (gameMode === 'dual' && checkHit(p2))) {
+                    enemyProjectiles.splice(i, 1); continue;
                 }
-
-                if (p.x < 0 || p.x > canvas.width) {
-                    enemyProjectiles.splice(index, 1);
-                }
-            });
+                if (p.x < 0 || p.x > canvas.width) enemyProjectiles.splice(i, 1);
+            }
         }
 
         function checkGameState() {
-            if (player.hp <= 0) {
-                currentState = gameState.STATUS_GAMEOVER;
+            const p1Dead = p1.hp <= 0;
+            const p2Dead = gameMode === 'single' || p2.hp <= 0;
+
+            if (p1Dead && p2Dead) {
+                currentState = GS.STATE_OVER;
                 document.getElementById('gameOverTitle').textContent = '💀 任务失败';
                 document.getElementById('gameOverMsg').textContent = `到达第 ${wave} 波，获得 ${score} 分`;
                 document.getElementById('gameOverOverlay').classList.remove('hidden');
-            } else if (enemies.length === 0) {
+                return;
+            }
+
+            if (enemies.length === 0) {
                 if (wave < maxWaves) {
-                    wave++;
-                    score += 200;
-                    player.hp = Math.min(player.hp + 30, player.maxHp);
-                    player.energy = player.maxEnergy;
+                    wave++; score += 200;
+                    if (p1.hp > 0) p1.hp = Math.min(p1.hp + 30, p1.maxHp);
+                    if (gameMode === 'dual' && p2.hp > 0) p2.hp = Math.min(p2.hp + 30, p2.maxHp);
+                    p1.energy = p1.maxEnergy;
+                    if (gameMode === 'dual') p2.energy = p2.maxEnergy;
                     spawnEnemy();
                 } else {
-                    currentState = gameState.STATUS_GAMEOVER;
+                    currentState = GS.STATE_OVER;
                     document.getElementById('gameOverTitle').textContent = '🏆 胜利!';
                     document.getElementById('gameOverMsg').textContent = `恭喜通关！最终得分: ${score}`;
                     document.getElementById('gameOverOverlay').classList.remove('hidden');
                 }
             }
 
-            document.getElementById('playerHP').textContent = Math.max(0, Math.floor(player.hp));
+            document.getElementById('p1HP').textContent = Math.max(0, Math.floor(p1.hp));
+            document.getElementById('p2HP').textContent = Math.max(0, Math.floor(p2.hp));
             document.getElementById('enemyHP').textContent = enemies.length > 0 ? Math.max(0, Math.floor(enemies[0].hp)) : 0;
             document.getElementById('wave').textContent = wave;
             document.getElementById('score').textContent = score;
 
-            const hpPercent = Math.max(0, (player.hp / player.maxHp) * 100);
-            const energyPercent = Math.max(0, (player.energy / player.maxEnergy) * 100);
-            document.getElementById('hpBarMobile').style.width = hpPercent + '%';
-            document.getElementById('energyBarMobile').style.width = energyPercent + '%';
+            document.getElementById('hpBarFloat').style.width = Math.max(0, (p1.hp / p1.maxHp) * 100) + '%';
+            document.getElementById('energyBarFloat').style.width = Math.max(0, (p1.energy / p1.maxEnergy) * 100) + '%';
+
+            if (gameMode === 'dual') {
+                document.getElementById('p2HpBarFloat').style.width = Math.max(0, (p2.hp / p2.maxHp) * 100) + '%';
+            }
+
+            const ring = document.getElementById('energyRing');
+            if (ring) {
+                ring.classList.toggle('low', p1.energy < 30);
+            }
         }
 
         function gameLoop() {
-            if (currentState !== gameState.STATUS_PLAYING) return;
-
+            if (currentState !== GS.STATE_PLAYING) return;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
             drawBackground();
             drawProjectiles();
             drawParticles();
-            drawMech(player, true);
-            enemies.forEach(enemy => drawMech(enemy, false));
 
-            updatePlayer();
+            if (p1.hp > 0) drawMech(p1, false);
+            if (gameMode === 'dual' && p2.hp > 0) drawMech(p2, false);
+            enemies.forEach(en => drawMech(en, true));
+
+            if (p1.hp > 0) updatePlayer(p1, keys1.a, keys1.d, keys1.w, keys1.j, keys1.k, keys1.space);
+            if (gameMode === 'dual' && p2.hp > 0) updatePlayer(p2, keys2.left, keys2.right, keys2.up, keys2.k1, keys2.k2, keys2.k3);
+
             updateEnemies();
             updateProjectiles();
             checkGameState();
-
             requestAnimationFrame(gameLoop);
         }
 
+        function resetPlayer(pl, x) {
+            pl.x = x; pl.y = groundY - pl.height;
+            pl.vx = 0; pl.vy = 0; pl.hp = pl.maxHp; pl.energy = pl.maxEnergy;
+            pl.isJumping = false; pl.isDefending = false; pl.isAttacking = false;
+            pl.atkCD = 0; pl.spcCD = 0; pl.facingRight = true;
+        }
+
         function startGame() {
-            currentState = gameState.STATUS_PLAYING;
-            score = 0;
-            wave = 1;
-            player.hp = player.maxHp;
-            player.energy = player.maxEnergy;
-            player.x = 100;
-            player.y = groundY - player.height;
-            player.velocityX = 0;
-            player.velocityY = 0;
-            projectiles = [];
-            enemyProjectiles = [];
-            particles = [];
+            if (!selectedMode) { selectedMode = 'single'; gameMode = 'single'; }
+            gameMode = selectedMode;
+            currentState = GS.STATE_PLAYING;
+            score = 0; wave = 1;
+            resetPlayer(p1, 100);
+            if (gameMode === 'dual') { resetPlayer(p2, 200); }
+            projectiles = []; enemyProjectiles = []; particles = [];
 
             document.getElementById('startOverlay').classList.add('hidden');
             document.getElementById('gameOverOverlay').classList.add('hidden');
 
+            const p2Stat = document.getElementById('p2StatItem');
+            const p2Bar = document.getElementById('p2HpBarWrap');
+            if (gameMode === 'dual') {
+                p2Stat.style.display = ''; p2Bar.style.display = '';
+                document.getElementById('statsBar').style.gridTemplateColumns = 'repeat(5, 1fr)';
+            } else {
+                p2Stat.style.display = 'none'; p2Bar.style.display = 'none';
+                document.getElementById('statsBar').style.gridTemplateColumns = 'repeat(4, 1fr)';
+            }
+
             spawnEnemy();
             gameLoop();
+            gameContainer.focus();
         }
 
         function restartGame() {
-            startGame();
+            document.getElementById('startOverlay').classList.remove('hidden');
+            document.getElementById('gameOverOverlay').classList.add('hidden');
+            selectedMode = null;
+            document.getElementById('cardSingle').style.borderColor = '#e94560';
+            document.getElementById('cardDual').style.borderColor = '#e94560';
+            document.getElementById('btnStart').style.display = 'none';
+            currentState = GS.STATE_START;
+            drawBackground();
         }
 
         function toggleFullscreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {});
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                const el = document.documentElement;
+                (el.requestFullscreen || el.webkitRequestFullscreen).call(el).catch(() => {});
             } else {
-                document.exitFullscreen();
+                (document.exitFullscreen || document.webkitExitFullscreen).call(document).catch(() => {});
             }
         }
-
-        document.addEventListener('keydown', (e) => {
-            const key = e.key.toLowerCase();
-            if (key in keys) {
-                keys[key] = true;
-                e.preventDefault();
-            }
-            if (e.code === 'Space') {
-                keys.space = true;
-                e.preventDefault();
-            }
-        });
-
-        document.addEventListener('keyup', (e) => {
-            const key = e.key.toLowerCase();
-            if (key in keys) {
-                keys[key] = false;
-            }
-            if (e.code === 'Space') {
-                keys.space = false;
-            }
-        });
 
         function setupTouchControls() {
-            const dpadBtns = document.querySelectorAll('.dpad-btn');
-            const actionBtns = document.querySelectorAll('.action-btn');
-
-            dpadBtns.forEach(btn => {
+            document.querySelectorAll('.move-btn').forEach(btn => {
                 const key = btn.dataset.key;
-
+                if (!key) return;
                 btn.addEventListener('touchstart', (e) => {
                     e.preventDefault();
-                    keys[key] = true;
+                    keys1[key] = true;
                     btn.classList.add('active');
-
-                    if (navigator.vibrate) {
-                        navigator.vibrate(15);
-                    }
+                    if (navigator.vibrate) navigator.vibrate(10);
                 }, { passive: false });
-
                 btn.addEventListener('touchend', (e) => {
                     e.preventDefault();
-                    keys[key] = false;
+                    keys1[key] = false;
                     btn.classList.remove('active');
                 }, { passive: false });
-
                 btn.addEventListener('touchcancel', () => {
-                    keys[key] = false;
+                    keys1[key] = false;
                     btn.classList.remove('active');
                 });
             });
 
-            actionBtns.forEach(btn => {
+            document.querySelectorAll('.skill-btn').forEach(btn => {
                 const key = btn.dataset.key;
+                if (!key) return;
+                const isSpace = key === 'space';
 
                 btn.addEventListener('touchstart', (e) => {
                     e.preventDefault();
-                    if (key === 'space') {
-                        keys.space = true;
-                    } else {
-                        keys[key] = true;
-                    }
+                    if (isSpace) keys1.space = true; else keys1[key] = true;
                     btn.classList.add('active');
-
-                    if (navigator.vibrate) {
-                        navigator.vibrate(20);
-                    }
+                    if (navigator.vibrate) navigator.vibrate(10);
+                    requestAnimationFrame(() => {
+                        if (isSpace) keys1.space = false; else keys1[key] = false;
+                    });
                 }, { passive: false });
 
                 btn.addEventListener('touchend', (e) => {
                     e.preventDefault();
-                    if (key === 'space') {
-                        keys.space = false;
-                    } else {
-                        keys[key] = false;
-                    }
+                    if (isSpace) keys1.space = false; else keys1[key] = false;
                     btn.classList.remove('active');
                 }, { passive: false });
 
                 btn.addEventListener('touchcancel', () => {
-                    if (key === 'space') {
-                        keys.space = false;
-                    } else {
-                        keys[key] = false;
-                    }
+                    if (isSpace) keys1.space = false; else keys1[key] = false;
                     btn.classList.remove('active');
                 });
             });
         }
 
-        resizeCanvas();
-        setupTouchControls();
-        detectAndSetMode();
+        function checkOrientation() {
+            if (!isTouchDevice()) return;
+            const overlay = document.getElementById('rotateOverlay');
+            const isPortrait = window.innerHeight > window.innerWidth * 1.2 && window.innerWidth < 700;
+            if (isPortrait && !overlay.classList.contains('dismissed')) {
+                overlay.classList.add('show');
+            } else {
+                overlay.classList.remove('show');
+            }
+        }
 
+        function dismissRotate() {
+            document.getElementById('rotateOverlay').classList.add('dismissed');
+            document.getElementById('rotateOverlay').classList.remove('show');
+        }
+
+        setupTouchControls();
+        detectAndSetUIMode();
+        resizeCanvas();
+        checkOrientation();
         drawBackground();
+
+        window.addEventListener('resize', () => { resizeCanvas(); checkOrientation(); });
+        window.addEventListener('orientationchange', () => { setTimeout(() => { resizeCanvas(); checkOrientation(); }, 300); });
+
+        if (isTouchDevice()) {
+            selectGameMode('single');
+            document.getElementById('btnStart').style.display = '';
+        }
     </script>
 </body>
 </html>

@@ -2,83 +2,321 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>像素风机甲对战</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>🤖 像素风机甲对战</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            touch-action: manipulation;
         }
 
         body {
-            font-family: 'Courier New', monospace;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
-            color: #fff;
+            position: relative;
         }
 
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-            text-shadow: 3px 3px 0px #e94560;
-            letter-spacing: 2px;
+        .game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            width: 100%;
+            padding: 8px 15px;
+            background: rgba(15, 15, 35, 0.95);
+            border-bottom: 3px solid #e94560;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header h1 {
+            font-size: clamp(0.9rem, 3.5vw, 1.4rem);
+            text-shadow: 2px 2px 0px #e94560;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .mode-toggle {
+            display: flex;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid #e94560;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .mode-btn {
+            background: transparent;
+            color: #888;
+            border: none;
+            padding: 5px 12px;
+            font-size: 0.78rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.25s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .mode-btn.active {
+            background: #e94560;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .mode-btn:hover:not(.active) {
+            color: #ccc;
+            background: rgba(233, 69, 96, 0.15);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fullscreen-btn {
+            background: #e94560;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            font-family: inherit;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .fullscreen-btn:active {
+            transform: scale(0.95);
+            background: #ff6b6b;
+        }
+
+        .detect-badge {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+            animation: pulse-badge 2s ease-in-out infinite;
+        }
+
+        .detect-badge.mobile-detected {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid #00ff88;
+        }
+
+        .detect-badge.pc-detected {
+            background: rgba(100, 149, 237, 0.2);
+            color: #6495ed;
+            border: 1px solid #6495ed;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
         }
 
         .game-container {
             position: relative;
-            background: #0f0f23;
-            border: 4px solid #e94560;
-            border-radius: 8px;
-            box-shadow: 0 0 30px rgba(233, 69, 96, 0.5);
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            overflow: hidden;
         }
 
         canvas {
             display: block;
             image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            max-width: 100%;
+            max-height: 100%;
+            border: 3px solid #e94560;
+            border-radius: 6px;
+            box-shadow: 0 0 25px rgba(233, 69, 96, 0.4);
         }
 
-        .controls {
-            margin-top: 20px;
-            text-align: center;
-            font-size: 0.9rem;
-            color: #ccc;
-            line-height: 1.8;
+        .stats-bar {
+            width: 100%;
+            padding: 8px 15px;
+            background: rgba(15, 15, 35, 0.95);
+            border-top: 3px solid #e94560;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            z-index: 10;
         }
 
-        .controls kbd {
-            background: #333;
-            border: 2px solid #e94560;
-            border-radius: 4px;
-            padding: 2px 8px;
-            font-family: inherit;
-            color: #e94560;
-        }
-
-        .stats {
-            margin-top: 15px;
-            display: flex;
-            gap: 30px;
-            justify-content: center;
-            font-size: 1rem;
-        }
-
-        .stat {
-            background: rgba(233, 69, 96, 0.2);
-            padding: 10px 20px;
+        .stat-item {
+            background: rgba(233, 69, 96, 0.15);
+            padding: 6px 10px;
             border: 2px solid #e94560;
             border-radius: 5px;
+            text-align: center;
+            font-size: clamp(0.7rem, 2.5vw, 0.9rem);
         }
 
         .stat-label {
             color: #e94560;
             font-weight: bold;
+            font-size: 0.75em;
         }
+
+        .stat-value {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .controls-layer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: auto;
+            min-height: 180px;
+            pointer-events: none;
+            z-index: 20;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 10px 15px 20px;
+            padding-bottom: env(safe-area-inset-bottom, 20px);
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .controls-layer.hidden-controls {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none !important;
+        }
+
+        .dpad-container {
+            pointer-events: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 5px;
+            width: clamp(140px, 35vw, 180px);
+            height: clamp(140px, 35vw, 180px);
+        }
+
+        .dpad-btn {
+            background: rgba(233, 69, 96, 0.3);
+            border: 2px solid #e94560;
+            border-radius: 10px;
+            color: #fff;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.1s;
+            touch-action: manipulation;
+        }
+
+        .dpad-btn:active, .dpad-btn.active {
+            background: #e94560;
+            transform: scale(0.92);
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.7);
+        }
+
+        .dpad-up { grid-column: 2; grid-row: 1; }
+        .dpad-left { grid-column: 1; grid-row: 2; }
+        .dpad-right { grid-column: 3; grid-row: 2; }
+        .dpad-down { grid-column: 2; grid-row: 3; }
+
+        .action-buttons {
+            pointer-events: auto;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 10px;
+            width: clamp(160px, 40vw, 200px);
+            height: clamp(160px, 40vw, 200px);
+        }
+
+        .action-btn {
+            background: linear-gradient(145deg, rgba(0, 255, 136, 0.25), rgba(0, 170, 85, 0.25));
+            border: 3px solid #00ff88;
+            border-radius: 50%;
+            color: #fff;
+            font-size: clamp(0.7rem, 2.5vw, 0.85rem);
+            font-weight: bold;
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.1s;
+            touch-action: manipulation;
+            padding: 5px;
+            min-width: 65px;
+            min-height: 65px;
+        }
+
+        .action-btn .icon {
+            font-size: clamp(1.3rem, 4vw, 1.6rem);
+            margin-bottom: 2px;
+        }
+
+        .action-btn:active, .action-btn.active {
+            background: linear-gradient(145deg, #00ff88, #00aa55);
+            color: #000;
+            transform: scale(0.92);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
+        }
+
+        .action-btn.attack { border-color: #ffff00; background: linear-gradient(145deg, rgba(255, 255, 0, 0.25), rgba(200, 200, 0, 0.25)); }
+        .action-btn.attack:active, .action-btn.attack.active { background: linear-gradient(145deg, #ffff00, #cccc00); }
+
+        .action-btn.defend { border-color: #00ffff; background: linear-gradient(145deg, rgba(0, 255, 255, 0.25), rgba(0, 200, 200, 0.25)); }
+        .action-btn.defend:active, .action-btn.defend.active { background: linear-gradient(145deg, #00ffff, #00cccc); }
+
+        .action-btn.jump { border-color: #ff88ff; background: linear-gradient(145deg, rgba(255, 136, 255, 0.25), rgba(200, 100, 200, 0.25)); }
+        .action-btn.jump:active, .action-btn.jump.active { background: linear-gradient(145deg, #ff88ff, #cc66cc); }
+
+        .action-btn.special { border-color: #ff8800; background: linear-gradient(145deg, rgba(255, 136, 0, 0.25), rgba(200, 100, 0, 0.25)); }
+        .action-btn.special:active, .action-btn.special.active { background: linear-gradient(145deg, #ff8800, #cc6600); }
 
         .overlay {
             position: absolute;
@@ -86,99 +324,429 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(0, 0, 0, 0.88);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            border-radius: 4px;
+            border-radius: 6px;
+            z-index: 30;
+            padding: 20px;
         }
 
         .overlay h2 {
-            font-size: 2rem;
-            margin-bottom: 20px;
+            font-size: clamp(1.5rem, 6vw, 2.2rem);
+            margin-bottom: 15px;
             color: #e94560;
+            text-align: center;
         }
 
         .overlay p {
-            margin-bottom: 15px;
-            font-size: 1.1rem;
+            margin-bottom: 12px;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            text-align: center;
+            line-height: 1.5;
         }
 
         .btn {
             background: #e94560;
             color: #fff;
             border: none;
-            padding: 12px 30px;
-            font-size: 1.1rem;
+            padding: 14px 36px;
+            font-size: clamp(1rem, 3.5vw, 1.2rem);
             font-family: inherit;
             cursor: pointer;
-            border-radius: 5px;
-            margin: 5px;
+            border-radius: 8px;
+            margin: 6px;
             transition: all 0.3s;
+            font-weight: bold;
         }
 
-        .btn:hover {
+        .btn:active {
+            transform: scale(0.95);
             background: #ff6b6b;
-            transform: scale(1.05);
         }
 
         .hidden {
-            display: none;
+            display: none !important;
         }
 
         .instructions {
-            margin-top: 15px;
-            font-size: 0.85rem;
-            color: #888;
+            margin-top: 12px;
+            font-size: clamp(0.75rem, 2.5vw, 0.85rem);
+            color: #999;
+            text-align: center;
+            line-height: 1.8;
+            padding: 0 10px;
+        }
+
+        .instructions kbd {
+            background: #333;
+            border: 2px solid #e94560;
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-family: inherit;
+            color: #e94560;
+            font-size: 0.9em;
+        }
+
+        @media (orientation: landscape) {
+            .game-wrapper {
+                flex-direction: row;
+                height: 100vh;
+                max-height: 100vh;
+            }
+
+            .header {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                border-radius: 0 0 6px 6px;
+            }
+
+            .stats-bar {
+                position: absolute;
+                bottom: 190px;
+                left: 0;
+                right: 0;
+                border-radius: 6px 6px 0 0;
+                max-width: 800px;
+                margin: 0 auto;
+            }
+
+            .controls-layer {
+                position: absolute;
+            }
+
+            canvas {
+                margin-top: 52px;
+                margin-bottom: 200px;
+            }
+        }
+
+        @media (orientation: portrait) {
+            body {
+                justify-content: flex-start;
+            }
+
+            .game-container {
+                min-height: 55vh;
+            }
+
+            .controls-layer {
+                position: relative;
+                min-height: 220px;
+                background: rgba(15, 15, 35, 0.5);
+                border-top: 2px solid rgba(233, 69, 96, 0.3);
+            }
+
+            .controls-layer.hidden-controls {
+                min-height: 0;
+                padding: 5px;
+            }
+
+            .dpad-container {
+                width: clamp(120px, 30vw, 150px);
+                height: clamp(120px, 30vw, 150px);
+            }
+
+            .action-buttons {
+                width: clamp(140px, 35vw, 170px);
+                height: clamp(140px, 35vw, 170px);
+            }
+        }
+
+        @media (max-width: 380px) {
+            .stat-item {
+                padding: 4px 6px;
+                font-size: 0.65rem;
+            }
+
+            .action-btn {
+                min-width: 55px;
+                min-height: 55px;
+            }
+
+            .dpad-container {
+                width: 120px;
+                height: 120px;
+            }
+
+            .mode-btn {
+                padding: 4px 8px;
+                font-size: 0.7rem;
+            }
+
+            .detect-badge {
+                display: none;
+            }
+        }
+
+        .energy-bar-mobile {
+            position: absolute;
+            top: 62px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            max-width: 60%;
+            height: 12px;
+            background: #333;
+            border: 2px solid #00ffff;
+            border-radius: 6px;
+            overflow: hidden;
+            z-index: 15;
+        }
+
+        .energy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00cccc, #00ffff);
+            transition: width 0.2s;
+            border-radius: 4px;
+        }
+
+        .hp-bar-mobile {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            max-width: 60%;
+            height: 14px;
+            background: #333;
+            border: 2px solid #00ff88;
+            border-radius: 7px;
+            overflow: hidden;
+            z-index: 15;
+        }
+
+        .hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00aa55, #00ff88);
+            transition: width 0.2s;
+            border-radius: 5px;
+        }
+
+        .pc-hint-bar {
+            width: 100%;
+            padding: 6px 15px;
+            background: rgba(100, 149, 237, 0.12);
+            border-top: 2px solid rgba(100, 149, 237, 0.3);
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6495ed;
+            z-index: 10;
+            display: none;
+        }
+
+        .pc-hint-bar.visible {
+            display: block;
         }
     </style>
 </head>
 <body>
-    <h1>🤖 像素风机甲对战 🤖</h1>
-
-    <div class="game-container">
-        <canvas id="gameCanvas" width="800" height="600"></canvas>
-
-        <div id="startOverlay" class="overlay">
-            <h2>⚔️ 机甲对战 ⚔️</h2>
-            <p>单人闯关模式 - 击败所有敌人!</p>
-            <button class="btn" onclick="startGame()">开始游戏</button>
-            <div class="instructions">
-                <p>操作: <kbd>A</kbd><kbd>D</kbd> 移动 | <kbd>J</kbd> 攻击 | <kbd>K</kbd> 防御</p>
+    <div class="game-wrapper">
+        <div class="header">
+            <div class="header-left">
+                <h1>🤖 机甲对战</h1>
+                <span id="detectBadge" class="detect-badge"></span>
+            </div>
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="btnMobileMode" onclick="switchMode('mobile')">
+                    📱 手机
+                </button>
+                <button class="mode-btn" id="btnPcMode" onclick="switchMode('pc')">
+                    🖥️ 电脑
+                </button>
+            </div>
+            <div class="header-right">
+                <button class="fullscreen-btn" onclick="toggleFullscreen()">⛶ 全屏</button>
             </div>
         </div>
 
-        <div id="gameOverOverlay" class="overlay hidden">
-            <h2 id="gameOverTitle">游戏结束</h2>
-            <p id="gameOverMsg"></p>
-            <button class="btn" onclick="restartGame()">再来一局</button>
+        <div class="game-container">
+            <canvas id="gameCanvas"></canvas>
+
+            <div class="energy-bar-mobile">
+                <div class="energy-fill" id="energyBarMobile" style="width: 100%"></div>
+            </div>
+
+            <div class="hp-bar-mobile">
+                <div class="hp-fill" id="hpBarMobile" style="width: 100%"></div>
+            </div>
+
+            <div id="startOverlay" class="overlay">
+                <h2>⚔️ 机甲对战 ⚔️</h2>
+                <p>单人闯关模式 - 击败所有敌人!</p>
+                <button class="btn" onclick="startGame()">开始游戏</button>
+                <div class="instructions" id="instructionsText">
+                    <p>🎮 左侧方向键移动 | 右侧按钮操作</p>
+                    <p>⚡ 攻击 · 🛡️ 防御 · 🦘 跳跃 · 💥 必杀</p>
+                </div>
+            </div>
+
+            <div id="gameOverOverlay" class="overlay hidden">
+                <h2 id="gameOverTitle">游戏结束</h2>
+                <p id="gameOverMsg"></p>
+                <button class="btn" onclick="restartGame()">再来一局</button>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-label">❤️ 血量</div>
+                <div class="stat-value"><span id="playerHP">100</span>/100</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">👾 敌人</div>
+                <div class="stat-value"><span id="enemyHP">100</span>/100</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">🌊 波次</div>
+                <div class="stat-value"><span id="wave">1</span>/5</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">⭐ 分数</div>
+                <div class="stat-value"><span id="score">0</span></div>
+            </div>
+        </div>
+
+        <div class="pc-hint-bar" id="pcHintBar">
+            ⌨️ 键盘操作: <kbd>A</kbd><kbd>D</kbd> 移动 | <kbd>W</kbd> 跳跃 | <kbd>J</kbd> 攻击 | <kbd>K</kbd> 防御 | <kbd>Space</kbd> 必杀
         </div>
     </div>
 
-    <div class="stats">
-        <div class="stat">
-            <span class="stat-label">玩家血量:</span> <span id="playerHP">100</span>/100
+    <div class="controls-layer" id="controlsLayer">
+        <div class="dpad-container">
+            <div></div>
+            <div class="dpad-btn dpad-up" data-key="w">▲</div>
+            <div></div>
+            <div class="dpad-btn dpad-left" data-key="a">◀</div>
+            <div></div>
+            <div class="dpad-btn dpad-right" data-key="d">▶</div>
+            <div></div>
+            <div class="dpad-btn dpad-down" data-key="s">▼</div>
+            <div></div>
         </div>
-        <div class="stat">
-            <span class="stat-label">敌人血量:</span> <span id="enemyHP">100</span>/100
-        </div>
-        <div class="stat">
-            <span class="stat-label">波次:</span> <span id="wave">1</span>/5
-        </div>
-        <div class="stat">
-            <span class="stat-label">分数:</span> <span id="score">0</span>
-        </div>
-    </div>
 
-    <div class="controls">
-        <p><kbd>A</kbd> / <kbd>D</kbd> - 左右移动 | <kbd>J</kbd> - 普通攻击 | <kbd>K</kbd> - 防御</p>
-        <p><kbd>W</kbd> - 跳跃 | <kbd>Space</kbd> - 特殊攻击(消耗能量)</p>
+        <div class="action-buttons">
+            <div class="action-btn attack" data-key="j">
+                <span class="icon">⚡</span>
+                <span>攻击</span>
+            </div>
+            <div class="action-btn defend" data-key="k">
+                <span class="icon">🛡️</span>
+                <span>防御</span>
+            </div>
+            <div class="action-btn jump" data-key="w">
+                <span class="icon">🦘</span>
+                <span>跳跃</span>
+            </div>
+            <div class="action-btn special" data-key="space">
+                <span class="icon">💥</span>
+                <span>必杀</span>
+            </div>
+        </div>
     </div>
 
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+
+        const BASE_WIDTH = 800;
+        const BASE_HEIGHT = 600;
+        let scale = 1;
+
+        let currentMode = 'mobile';
+
+        function isTouchDevice() {
+            return navigator.maxTouchPoints > 0
+                || 'ontouchstart' in window
+                || (navigator.msMaxTouchPoints > 0)
+                || window.matchMedia('(pointer: coarse)').matches;
+        }
+
+        function detectAndSetMode() {
+            const savedMode = localStorage.getItem('mechGame_mode');
+            if (savedMode === 'pc' || savedMode === 'mobile') {
+                switchMode(savedMode, false);
+                return;
+            }
+
+            if (isTouchDevice()) {
+                switchMode('mobile', false);
+            } else {
+                switchMode('pc', false);
+            }
+        }
+
+        function switchMode(mode, save = true) {
+            currentMode = mode;
+
+            const controlsLayer = document.getElementById('controlsLayer');
+            const btnMobile = document.getElementById('btnMobileMode');
+            const btnPc = document.getElementById('btnPcMode');
+            const pcHintBar = document.getElementById('pcHintBar');
+            const instructionsEl = document.getElementById('instructionsText');
+
+            if (mode === 'mobile') {
+                controlsLayer.classList.remove('hidden-controls');
+                btnMobile.classList.add('active');
+                btnPc.classList.remove('active');
+                pcHintBar.classList.remove('visible');
+                instructionsEl.innerHTML = `
+                    <p>🎮 左侧方向键移动 | 右侧按钮操作</p>
+                    <p>⚡ 攻击 · 🛡️ 防御 · 🦘 跳跃 · 💥 必杀</p>
+                `;
+            } else {
+                controlsLayer.classList.add('hidden-controls');
+                btnMobile.classList.remove('active');
+                btnPc.classList.add('active');
+                pcHintBar.classList.add('visible');
+                instructionsEl.innerHTML = `
+                    <p>⌨️ 键盘操作模式</p>
+                    <p><kbd>A</kbd><kbd>D</kbd> 移动 | <kbd>W</kbd> 跳跃 | <kbd>J</kbd> 攻击</p>
+                    <p><kbd>K</kbd> 防御 | <kbd>Space</kbd> 必杀技</p>
+                `;
+            }
+
+            if (save) {
+                localStorage.setItem('mechGame_mode', mode);
+            }
+
+            updateDetectBadge();
+        }
+
+        function updateDetectBadge() {
+            const badge = document.getElementById('detectBadge');
+            if (isTouchDevice()) {
+                badge.textContent = '📱 触屏';
+                badge.className = 'detect-badge mobile-detected';
+            } else {
+                badge.textContent = '🖥️ 键鼠';
+                badge.className = 'detect-badge pc-detected';
+            }
+        }
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            const maxWidth = container.clientWidth - 20;
+            const maxHeight = container.clientHeight - 20;
+
+            const scaleX = maxWidth / BASE_WIDTH;
+            const scaleY = maxHeight / BASE_HEIGHT;
+            scale = Math.min(scaleX, scaleY, 1);
+
+            canvas.width = BASE_WIDTH;
+            canvas.height = BASE_HEIGHT;
+            canvas.style.width = (BASE_WIDTH * scale) + 'px';
+            canvas.style.height = (BASE_HEIGHT * scale) + 'px';
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(resizeCanvas, 200);
+        });
 
         const gameState = {
             STATUS_START: 'start',
@@ -283,21 +851,17 @@
             const darkColor = isPlayer ? colors.playerDark : colors.enemyDark;
             const lightColor = isPlayer ? colors.playerLight : colors.enemyLight;
 
-            // 腿部
             ctx.fillStyle = darkColor;
             ctx.fillRect(x + 12, y + 60, 12, 20);
             ctx.fillRect(x + 26, y + 60, 12, 20);
 
-            // 身体
             ctx.fillStyle = baseColor;
             ctx.fillRect(x + 8, y + 20, 34, 40);
 
-            // 肩甲
             ctx.fillStyle = lightColor;
             ctx.fillRect(x + 2, y + 22, 10, 15);
             ctx.fillRect(x + 38, y + 22, 10, 15);
 
-            // 手臂
             if (entity.isAttacking) {
                 ctx.fillStyle = baseColor;
                 if (entity.facingRight !== false) {
@@ -318,11 +882,9 @@
                 ctx.fillRect(x + 42, y + 25, 8, 25);
             }
 
-            // 头部
             ctx.fillStyle = darkColor;
             ctx.fillRect(x + 12, y + 5, 26, 18);
 
-            // 眼睛
             ctx.fillStyle = '#ffff00';
             if (entity.facingRight !== false) {
                 ctx.fillRect(x + 28, y + 10, 6, 6);
@@ -330,19 +892,16 @@
                 ctx.fillRect(x + 16, y + 10, 6, 6);
             }
 
-            // 天线
             ctx.fillStyle = lightColor;
             ctx.fillRect(x + 20, y - 5, 3, 10);
             ctx.fillRect(x + 27, y - 5, 3, 10);
 
-            // 能量条
             const energyRatio = entity.energy / entity.maxEnergy;
             ctx.fillStyle = '#333';
             ctx.fillRect(x + 5, y - 15, 40, 6);
             ctx.fillStyle = '#00ffff';
             ctx.fillRect(x + 5, y - 15, 40 * energyRatio, 6);
 
-            // 血量条
             const hpRatio = entity.hp / entity.maxHp;
             ctx.fillStyle = '#333';
             ctx.fillRect(x + 5, y - 25, 40, 8);
@@ -351,7 +910,6 @@
         }
 
         function drawBackground() {
-            // 天空渐变
             const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
             gradient.addColorStop(0, '#0a0a1a');
             gradient.addColorStop(0.7, '#1a1a3a');
@@ -359,7 +917,6 @@
             ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // 星星
             ctx.fillStyle = '#ffffff';
             for (let i = 0; i < 80; i++) {
                 const x = (i * 73) % canvas.width;
@@ -370,37 +927,31 @@
             }
             ctx.globalAlpha = 1;
 
-            // 远景建筑
             ctx.fillStyle = '#1a1a3a';
             ctx.fillRect(50, groundY - 200, 80, 200);
             ctx.fillRect(160, groundY - 150, 60, 150);
             ctx.fillRect(600, groundY - 250, 100, 250);
             ctx.fillRect(720, groundY - 180, 70, 180);
 
-            // 建筑窗户
             ctx.fillStyle = '#3a3a5a';
             for (let i = 0; i < 5; i++) {
                 ctx.fillRect(60 + i * 15, groundY - 180 + i * 20, 8, 12);
                 ctx.fillRect(620 + i * 18, groundY - 220 + i * 25, 10, 15);
             }
 
-            // 地面
             ctx.fillStyle = colors.ground;
             ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
 
-            // 地面线条
             ctx.fillStyle = colors.groundDark;
             for (let i = 0; i < canvas.width; i += 50) {
                 ctx.fillRect(i, groundY, 3, canvas.height - groundY);
             }
 
-            // 地面顶部高光
             ctx.fillStyle = '#5a5a7a';
             ctx.fillRect(0, groundY, canvas.width, 3);
         }
 
         function drawProjectiles() {
-            // 玩家投射物
             projectiles.forEach(p => {
                 ctx.fillStyle = colors.projectile;
                 ctx.fillRect(p.x - 5, p.y - 5, 10, 10);
@@ -408,7 +959,6 @@
                 ctx.fillRect(p.x - 10, p.y - 2, 8, 4);
             });
 
-            // 敌人投射物
             enemyProjectiles.forEach(p => {
                 ctx.fillStyle = '#ff0000';
                 ctx.fillRect(p.x - 5, p.y - 5, 10, 10);
@@ -665,6 +1215,11 @@
             document.getElementById('enemyHP').textContent = enemies.length > 0 ? Math.max(0, Math.floor(enemies[0].hp)) : 0;
             document.getElementById('wave').textContent = wave;
             document.getElementById('score').textContent = score;
+
+            const hpPercent = Math.max(0, (player.hp / player.maxHp) * 100);
+            const energyPercent = Math.max(0, (player.energy / player.maxEnergy) * 100);
+            document.getElementById('hpBarMobile').style.width = hpPercent + '%';
+            document.getElementById('energyBarMobile').style.width = energyPercent + '%';
         }
 
         function gameLoop() {
@@ -711,6 +1266,14 @@
             startGame();
         }
 
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
         document.addEventListener('keydown', (e) => {
             const key = e.key.toLowerCase();
             if (key in keys) {
@@ -732,6 +1295,77 @@
                 keys.space = false;
             }
         });
+
+        function setupTouchControls() {
+            const dpadBtns = document.querySelectorAll('.dpad-btn');
+            const actionBtns = document.querySelectorAll('.action-btn');
+
+            dpadBtns.forEach(btn => {
+                const key = btn.dataset.key;
+
+                btn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    keys[key] = true;
+                    btn.classList.add('active');
+
+                    if (navigator.vibrate) {
+                        navigator.vibrate(15);
+                    }
+                }, { passive: false });
+
+                btn.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    keys[key] = false;
+                    btn.classList.remove('active');
+                }, { passive: false });
+
+                btn.addEventListener('touchcancel', () => {
+                    keys[key] = false;
+                    btn.classList.remove('active');
+                });
+            });
+
+            actionBtns.forEach(btn => {
+                const key = btn.dataset.key;
+
+                btn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    if (key === 'space') {
+                        keys.space = true;
+                    } else {
+                        keys[key] = true;
+                    }
+                    btn.classList.add('active');
+
+                    if (navigator.vibrate) {
+                        navigator.vibrate(20);
+                    }
+                }, { passive: false });
+
+                btn.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    if (key === 'space') {
+                        keys.space = false;
+                    } else {
+                        keys[key] = false;
+                    }
+                    btn.classList.remove('active');
+                }, { passive: false });
+
+                btn.addEventListener('touchcancel', () => {
+                    if (key === 'space') {
+                        keys.space = false;
+                    } else {
+                        keys[key] = false;
+                    }
+                    btn.classList.remove('active');
+                });
+            });
+        }
+
+        resizeCanvas();
+        setupTouchControls();
+        detectAndSetMode();
 
         drawBackground();
     </script>

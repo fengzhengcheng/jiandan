@@ -1,0 +1,39 @@
+# --- Trae CN 内部文件 ---
+.trae/
+
+# --- IDE & Editor ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# --- 操作系统 ---
+Thumbs.db
+.DS_Store
+Desktop.ini
+$RECYCLE.BIN/
+
+# --- Node.js (如果后续引入) ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- 构建产物 ---
+dist/
+build/
+*.map
+
+# --- 环境 & 配置 ---
+.env
+.env.local
+.env.*.local
+
+# --- 临时文件 ---
+*.tmp
+*.temp
+*.log
+*.cache
